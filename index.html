@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; worker-src 'self'" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Ajedrez Pro" />
+  <meta name="description" content="Ajedrez Maestro Pro: academia interactiva, tácticas, examen, finales y partidas contra IA con motor avanzado offline." />
+  <title>Ajedrez Maestro Pro</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♛</div>
+        <div>
+          <strong>Ajedrez Maestro</strong>
+          <span>Academia Pro</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="mainMenu">
+        <button class="nav-item active" data-view="home" aria-current="page">⌂ <span>Inicio</span></button>
+        <button class="nav-item" data-view="learn">◇ <span>Aprender</span></button>
+        <button class="nav-item" data-view="play">♚ <span>Jugar</span></button>
+        <button class="nav-item" data-view="board">♟ <span>Tablero</span></button>
+        <button class="nav-item" data-view="tactics">⚡ <span>Tácticas</span></button>
+        <button class="nav-item" data-view="openings">⇄ <span>Aperturas</span></button>
+        <button class="nav-item" data-view="endgames">♜ <span>Finales</span></button>
+        <button class="nav-item" data-view="classics">★ <span>Partidas</span></button>
+        <button class="nav-item" data-view="exam">✓ <span>Examen</span></button>
+        <button class="nav-item" data-view="progress">▣ <span>Progreso</span></button>
+        <button class="nav-item" data-view="settings">⚙ <span>Ajustes</span></button>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="eyebrow">Nivel actual</span>
+        <strong id="sidebarLevel">Principiante</strong>
+        <div class="mini-progress" aria-label="Progreso total"><span id="sidebarProgress"></span></div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainMenu">☰</button>
+        <div class="topbar-title">
+          <span class="eyebrow">Entrenamiento inteligente</span>
+          <h1 id="viewTitle">Inicio</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-btn" id="dailyBtn">Reto diario</button>
+          <button class="icon-btn" id="themeBtn" aria-label="Cambiar tema">◐</button>
+        </div>
+      </header>
+
+      <main id="main" class="content" tabindex="-1">
+        <section class="view active" id="view-home" aria-labelledby="home-title">
+          <div class="hero glass-card">
+            <div class="hero-copy">
+              <span class="pill">Offline · GitHub Pages · PWA · Motor IA · Analítica IndexedDB</span>
+              <h2 id="home-title">Aprende, entrena y juega ajedrez como una academia privada.</h2>
+              <p>Curso ampliado, tácticas, aperturas, finales, examen completo, partidas contra IA local, analítica avanzada y Stockfish 18 incluido.</p>
+              <div class="hero-actions">
+                <button class="primary-btn" data-jump="learn">Empezar curso</button>
+                <button class="secondary-btn" data-jump="play">Jugar partida</button>
+                <button class="secondary-btn" data-jump="tactics">Resolver táctica</button>
+              </div>
+            </div>
+            <div class="hero-board" aria-hidden="true">
+              <div class="floating-piece queen">♛</div>
+              <div class="floating-piece knight">♞</div>
+              <div class="hero-grid"></div>
+            </div>
+          </div>
+
+          <section class="stats-grid" aria-label="Resumen de progreso">
+            <article class="stat-card"><span>Lecciones</span><strong id="statLessons">0/0</strong><small>completadas</small></article>
+            <article class="stat-card"><span>Tácticas</span><strong id="statTactics">0</strong><small>resueltas</small></article>
+            <article class="stat-card"><span>Puntos</span><strong id="statPoints">0</strong><small>experiencia</small></article>
+            <article class="stat-card"><span>Racha</span><strong id="statStreak">0</strong><small>días</small></article>
+          </section>
+
+          <section class="two-col">
+            <article class="glass-card panel">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">Ruta recomendada</span>
+                  <h3>De cero a experto</h3>
+                </div>
+              </div>
+              <div id="roadmap" class="timeline"></div>
+            </article>
+            <article class="glass-card panel">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">Entrenamiento de hoy</span>
+                  <h3>Plan diario</h3>
+                </div>
+              </div>
+              <div class="daily-plan">
+                <div><b>1</b><span>Completa una lección pendiente.</span></div>
+                <div><b>2</b><span>Resuelve tres tácticas sin ayuda.</span></div>
+                <div><b>3</b><span>Practica un final técnico.</span></div>
+                <div><b>4</b><span>Revisa una partida clásica.</span></div>
+              </div>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-learn" aria-labelledby="learn-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Curso completo</span>
+              <h2 id="learn-title">Lecciones por niveles</h2>
+            </div>
+            <button class="secondary-btn" id="resetLessonFilter">Ver todo</button>
+          </div>
+          <div class="level-tabs" id="levelTabs" role="tablist" aria-label="Filtrar nivel"></div>
+          <div class="lesson-layout">
+            <div id="lessonList" class="card-list"></div>
+            <article class="glass-card lesson-detail" id="lessonDetail" aria-live="polite"></article>
+          </div>
+        </section>
+
+
+        <section class="view" id="view-play" aria-labelledby="play-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Partida completa</span>
+              <h2 id="play-title">Juega contra la máquina</h2>
+            </div>
+            <div class="button-row">
+              <button class="secondary-btn" id="playFlipBtn">Girar</button>
+              <button class="secondary-btn" id="playUndoBtn">Deshacer</button>
+              <button class="danger-btn" id="playNewBtn">Nueva partida</button>
+            </div>
+          </div>
+
+          <div class="board-layout play-layout">
+            <section class="board-card glass-card">
+              <div class="board-toolbar">
+                <span id="playTurnBadge" class="pill">Turno: Blancas</span>
+                <span id="playAiBadge" class="soft-badge">IA: Entrenamiento</span>
+                <span id="playStatusBadge" class="soft-badge">Listo</span>
+              </div>
+              <div id="playBoard" class="chess-board" aria-label="Partida contra la máquina"></div>
+              <p class="hint" id="playHintText">Toca una pieza blanca y después una casilla. La IA responderá automáticamente.</p>
+              <p class="engine-status" id="stockfishStatus">Motor interno offline activo.</p>
+            </section>
+
+            <aside class="glass-card panel move-panel">
+              <span class="eyebrow">Motor local offline</span>
+              <h3>Configuración de partida</h3>
+              <div class="control-grid">
+                <label class="field-label" for="playerColorSelect">Color
+                  <select id="playerColorSelect">
+                    <option value="w">Blancas</option>
+                    <option value="b">Negras</option>
+                  </select>
+                </label>
+                <label class="field-label" for="aiDifficultySelect">Dificultad
+                  <select id="aiDifficultySelect">
+                    <option value="training">Entrenamiento</option>
+                    <option value="easy">Fácil</option>
+                    <option value="normal">Normal</option>
+                    <option value="hard">Difícil</option>
+                    <option value="expert">Experto</option>
+                    <option value="master">Maestro</option>
+                    <option value="stockfish">Stockfish 18</option>
+                  </select>
+                </label>
+              </div>
+              <div class="score-strip" aria-label="Resumen de la partida">
+                <div><span>Material</span><strong id="playMaterial">0</strong></div>
+                <div><span>Resultado</span><strong id="playResult">En juego</strong></div>
+              </div>
+              <div class="button-row wrap">
+                <button class="primary-btn" id="playStartBtn">Empezar partida</button>
+                <button class="secondary-btn" id="playSuggestBtn">Sugerir jugada</button>
+              </div>
+              <div class="solution-box" id="playSuggestionBox" hidden></div>
+              <h3>Historial</h3>
+              <ol id="playMoveList" class="move-list"></ol>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-board" aria-labelledby="board-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Tablero libre</span>
+              <h2 id="board-title">Practica movimientos reales</h2>
+            </div>
+            <div class="button-row">
+              <button class="secondary-btn" id="flipBoardBtn">Girar</button>
+              <button class="secondary-btn" id="undoBtn">Deshacer</button>
+              <button class="danger-btn" id="resetBoardBtn">Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="board-layout">
+            <section class="board-card glass-card">
+              <div class="board-toolbar">
+                <span id="turnBadge" class="pill">Turno: Blancas</span>
+                <span id="statusBadge" class="soft-badge">Listo</span>
+              </div>
+              <div id="chessBoard" class="chess-board" aria-label="Tablero de ajedrez interactivo"></div>
+              <p class="hint">Toca una pieza y luego una casilla. En ordenador también puedes arrastrar.</p>
+            </section>
+            <aside class="glass-card panel move-panel">
+              <h3>Movimientos</h3>
+              <ol id="moveList" class="move-list"></ol>
+              <div class="fen-box">
+                <label for="fenInput">Cargar FEN</label>
+                <textarea id="fenInput" spellcheck="false" rows="3"></textarea>
+                <button class="secondary-btn full" id="loadFenBtn">Cargar posición</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-tactics" aria-labelledby="tactics-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Cálculo y patrones</span>
+              <h2 id="tactics-title">Entrenador de tácticas</h2>
+            </div>
+            <div class="button-row">
+              <button class="secondary-btn" id="prevPuzzleBtn">Anterior</button>
+              <button class="secondary-btn" id="nextPuzzleBtn">Siguiente</button>
+            </div>
+          </div>
+          <div class="training-layout">
+            <section class="board-card glass-card">
+              <div class="board-toolbar">
+                <span id="puzzleTheme" class="pill">Mate</span>
+                <span id="puzzleDifficulty" class="soft-badge">Principiante</span>
+              </div>
+              <div id="puzzleBoard" class="chess-board small" aria-label="Tablero de táctica"></div>
+            </section>
+            <article class="glass-card panel puzzle-panel">
+              <span class="eyebrow">Ejercicio</span>
+              <h3 id="puzzleTitle"></h3>
+              <p id="puzzlePrompt"></p>
+              <div id="puzzleFeedback" class="feedback neutral">Elige la mejor jugada en el tablero.</div>
+              <div class="button-row wrap">
+                <button class="primary-btn" id="showSolutionBtn">Mostrar solución</button>
+                <button class="secondary-btn" id="retryPuzzleBtn">Reintentar</button>
+              </div>
+              <div class="solution-box" id="solutionBox" hidden></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-openings" aria-labelledby="openings-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Repertorio práctico</span>
+              <h2 id="openings-title">Aperturas recomendadas</h2>
+            </div>
+          </div>
+          <div id="openingsGrid" class="feature-grid"></div>
+        </section>
+
+        <section class="view" id="view-endgames" aria-labelledby="endgames-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Técnica que gana partidas</span>
+              <h2 id="endgames-title">Laboratorio de finales</h2>
+            </div>
+          </div>
+          <div id="endgamesGrid" class="feature-grid"></div>
+        </section>
+
+        <section class="view" id="view-classics" aria-labelledby="classics-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Modelo mental de maestros</span>
+              <h2 id="classics-title">Partidas clásicas explicadas</h2>
+            </div>
+          </div>
+          <div id="classicsGrid" class="feature-grid"></div>
+        </section>
+
+        <section class="view" id="view-exam" aria-labelledby="exam-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Simulacro completo</span>
+              <h2 id="exam-title">Examen final de ajedrez</h2>
+            </div>
+            <button class="secondary-btn" id="restartExamBtn">Reiniciar examen</button>
+          </div>
+          <article class="glass-card exam-card">
+            <div class="exam-progress"><span id="examProgressBar"></span></div>
+            <div id="examContent"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-progress" aria-labelledby="progress-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Datos locales</span>
+              <h2 id="progress-title">Progreso y estadísticas</h2>
+            </div>
+            <div class="button-row">
+              <button class="secondary-btn" id="exportBtn">Exportar</button>
+              <label class="secondary-btn file-label">Importar<input type="file" id="importInput" accept="application/json" /></label>
+            </div>
+          </div>
+          <div class="progress-layout">
+            <article class="glass-card panel">
+              <h3>Resumen</h3>
+              <div id="progressSummary" class="summary-grid"></div>
+            </article>
+            <article class="glass-card panel">
+              <h3>Áreas de mejora</h3>
+              <div id="weaknessList" class="daily-plan"></div>
+            </article>
+            <article class="glass-card panel wide-panel">
+              <div class="section-head compact-head">
+                <div>
+                  <span class="eyebrow">IndexedDB local</span>
+                  <h3>Analítica avanzada de partidas</h3>
+                </div>
+                <div class="button-row">
+                  <button class="secondary-btn" id="exportGamesBtn">Exportar analítica</button>
+                  <button class="danger-btn" id="clearAnalyticsBtn">Borrar analítica</button>
+                </div>
+              </div>
+              <div id="analyticsPanel" aria-live="polite"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings" aria-labelledby="settings-title">
+          <div class="section-head large">
+            <div>
+              <span class="eyebrow">Personalización</span>
+              <h2 id="settings-title">Ajustes</h2>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <article class="glass-card panel">
+              <h3>Tema de interfaz</h3>
+              <p>Elige el aspecto visual de la academia.</p>
+              <div class="theme-selector" id="themeSelector">
+                <button class="theme-chip chip-dark active" data-theme="dark">
+                  <span class="chip-dot"></span>Oscuro
+                </button>
+                <button class="theme-chip chip-light" data-theme="light">
+                  <span class="chip-dot"></span>Claro
+                </button>
+                <button class="theme-chip chip-midnight" data-theme="midnight">
+                  <span class="chip-dot"></span>Midnight
+                </button>
+              </div>
+            </article>
+            <article class="glass-card panel">
+              <h3>Skin del tablero</h3>
+              <p>Personaliza los colores del tablero de ajedrez.</p>
+              <div class="board-skin-grid" id="boardSkinGrid">
+                <button class="skin-btn active" data-skin="classic">
+                  <div class="skin-preview" style="background:transparent">
+                    <span style="background:#e9d7b7"></span><span style="background:#6f4e37"></span>
+                    <span style="background:#6f4e37"></span><span style="background:#e9d7b7"></span>
+                  </div>
+                  <small>Clásico</small>
+                </button>
+                <button class="skin-btn" data-skin="esmeralda">
+                  <div class="skin-preview">
+                    <span style="background:#c8e6c9"></span><span style="background:#2e7d32"></span>
+                    <span style="background:#2e7d32"></span><span style="background:#c8e6c9"></span>
+                  </div>
+                  <small>Esmeralda</small>
+                </button>
+                <button class="skin-btn" data-skin="ocean">
+                  <div class="skin-preview">
+                    <span style="background:#b3d9f0"></span><span style="background:#1565c0"></span>
+                    <span style="background:#1565c0"></span><span style="background:#b3d9f0"></span>
+                  </div>
+                  <small>Océano</small>
+                </button>
+                <button class="skin-btn" data-skin="noche">
+                  <div class="skin-preview">
+                    <span style="background:#cfd8dc"></span><span style="background:#37474f"></span>
+                    <span style="background:#37474f"></span><span style="background:#cfd8dc"></span>
+                  </div>
+                  <small>Noche</small>
+                </button>
+                <button class="skin-btn" data-skin="coral">
+                  <div class="skin-preview">
+                    <span style="background:#fce4ec"></span><span style="background:#c62828"></span>
+                    <span style="background:#c62828"></span><span style="background:#fce4ec"></span>
+                  </div>
+                  <small>Coral</small>
+                </button>
+                <button class="skin-btn" data-skin="madera">
+                  <div class="skin-preview">
+                    <span style="background:#f5deb3"></span><span style="background:#8b4513"></span>
+                    <span style="background:#8b4513"></span><span style="background:#f5deb3"></span>
+                  </div>
+                  <small>Madera</small>
+                </button>
+                <button class="skin-btn" data-skin="onix">
+                  <div class="skin-preview">
+                    <span style="background:#b8a060"></span><span style="background:#1a1a1a"></span>
+                    <span style="background:#1a1a1a"></span><span style="background:#b8a060"></span>
+                  </div>
+                  <small>Ónix</small>
+                </button>
+              </div>
+            </article>
+            <article class="glass-card panel">
+              <h3>Datos</h3>
+              <p>Todo se guarda en este navegador. No hay cuentas, servidores ni tracking.</p>
+              <button class="danger-btn" id="wipeDataBtn">Borrar progreso</button>
+            </article>
+            <article class="glass-card panel">
+              <h3>Instalación PWA</h3>
+              <p>Añade la academia a tu pantalla de inicio para usarla sin conexión.</p>
+              <button class="secondary-btn" id="installBtn" disabled>Instalar app</button>
+            </article>
+            <article class="glass-card panel">
+              <h3>Motor Stockfish 18</h3>
+              <p>Incluido en local. Si el navegador no soporta WASM vuelve automáticamente al motor Maestro offline.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <button class="menu-backdrop" id="menuBackdrop" aria-label="Cerrar menú"></button>
+
+  <!-- Diálogo de promoción de peón -->
+  <div class="promo-overlay" id="promoOverlay" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+    <div class="promo-dialog">
+      <h3 id="promoTitle">Elige tu pieza</h3>
+      <div class="promo-pieces" id="promoPieces"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav" aria-label="Navegación móvil">
+    <button type="button" class="bottom-item active" data-view="home" aria-current="page">⌂<span>Inicio</span></button>
+    <button type="button" class="bottom-item" data-view="learn">◇<span>Curso</span></button>
+    <button type="button" class="bottom-item" data-view="play">♚<span>Jugar</span></button>
+    <button type="button" class="bottom-item" data-view="tactics">⚡<span>Tácticas</span></button>
+    <button type="button" class="bottom-item" data-view="progress">▣<span>Progreso</span></button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
