@@ -346,74 +346,9 @@
           </div>
           <div class="settings-grid">
             <article class="glass-card panel">
-              <h3>Tema de interfaz</h3>
-              <p>Elige el aspecto visual de la academia.</p>
-              <div class="theme-selector" id="themeSelector">
-                <button class="theme-chip chip-dark active" data-theme="dark">
-                  <span class="chip-dot"></span>Oscuro
-                </button>
-                <button class="theme-chip chip-light" data-theme="light">
-                  <span class="chip-dot"></span>Claro
-                </button>
-                <button class="theme-chip chip-midnight" data-theme="midnight">
-                  <span class="chip-dot"></span>Midnight
-                </button>
-              </div>
-            </article>
-            <article class="glass-card panel">
-              <h3>Skin del tablero</h3>
-              <p>Personaliza los colores del tablero de ajedrez.</p>
-              <div class="board-skin-grid" id="boardSkinGrid">
-                <button class="skin-btn active" data-skin="classic">
-                  <div class="skin-preview" style="background:transparent">
-                    <span style="background:#e9d7b7"></span><span style="background:#6f4e37"></span>
-                    <span style="background:#6f4e37"></span><span style="background:#e9d7b7"></span>
-                  </div>
-                  <small>Clásico</small>
-                </button>
-                <button class="skin-btn" data-skin="esmeralda">
-                  <div class="skin-preview">
-                    <span style="background:#c8e6c9"></span><span style="background:#2e7d32"></span>
-                    <span style="background:#2e7d32"></span><span style="background:#c8e6c9"></span>
-                  </div>
-                  <small>Esmeralda</small>
-                </button>
-                <button class="skin-btn" data-skin="ocean">
-                  <div class="skin-preview">
-                    <span style="background:#b3d9f0"></span><span style="background:#1565c0"></span>
-                    <span style="background:#1565c0"></span><span style="background:#b3d9f0"></span>
-                  </div>
-                  <small>Océano</small>
-                </button>
-                <button class="skin-btn" data-skin="noche">
-                  <div class="skin-preview">
-                    <span style="background:#cfd8dc"></span><span style="background:#37474f"></span>
-                    <span style="background:#37474f"></span><span style="background:#cfd8dc"></span>
-                  </div>
-                  <small>Noche</small>
-                </button>
-                <button class="skin-btn" data-skin="coral">
-                  <div class="skin-preview">
-                    <span style="background:#fce4ec"></span><span style="background:#c62828"></span>
-                    <span style="background:#c62828"></span><span style="background:#fce4ec"></span>
-                  </div>
-                  <small>Coral</small>
-                </button>
-                <button class="skin-btn" data-skin="madera">
-                  <div class="skin-preview">
-                    <span style="background:#f5deb3"></span><span style="background:#8b4513"></span>
-                    <span style="background:#8b4513"></span><span style="background:#f5deb3"></span>
-                  </div>
-                  <small>Madera</small>
-                </button>
-                <button class="skin-btn" data-skin="onix">
-                  <div class="skin-preview">
-                    <span style="background:#b8a060"></span><span style="background:#1a1a1a"></span>
-                    <span style="background:#1a1a1a"></span><span style="background:#b8a060"></span>
-                  </div>
-                  <small>Ónix</small>
-                </button>
-              </div>
+              <h3>Apariencia</h3>
+              <p>Alterna entre modo oscuro premium y modo claro.</p>
+              <button class="primary-btn" id="settingsThemeBtn">Cambiar tema</button>
             </article>
             <article class="glass-card panel">
               <h3>Datos</h3>
@@ -421,13 +356,13 @@
               <button class="danger-btn" id="wipeDataBtn">Borrar progreso</button>
             </article>
             <article class="glass-card panel">
-              <h3>Instalación PWA</h3>
-              <p>Añade la academia a tu pantalla de inicio para usarla sin conexión.</p>
+              <h3>Instalación</h3>
+              <p>Compatible con GitHub Pages y PWA. Puedes añadirla a la pantalla de inicio desde el navegador.</p>
               <button class="secondary-btn" id="installBtn" disabled>Instalar app</button>
             </article>
             <article class="glass-card panel">
-              <h3>Motor Stockfish 18</h3>
-              <p>Incluido en local. Si el navegador no soporta WASM vuelve automáticamente al motor Maestro offline.</p>
+              <h3>Motor Stockfish 18 incluido</h3>
+              <p>La app incluye <code>stockfish-18-lite-single.js</code> y su WASM. Si el navegador no soporta WASM o el worker falla, vuelve automáticamente al motor Maestro offline.</p>
             </article>
           </div>
         </section>
@@ -436,14 +371,6 @@
   </div>
 
   <button class="menu-backdrop" id="menuBackdrop" aria-label="Cerrar menú"></button>
-
-  <!-- Diálogo de promoción de peón -->
-  <div class="promo-overlay" id="promoOverlay" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
-    <div class="promo-dialog">
-      <h3 id="promoTitle">Elige tu pieza</h3>
-      <div class="promo-pieces" id="promoPieces"></div>
-    </div>
-  </div>
 
   <div class="bottom-nav" aria-label="Navegación móvil">
     <button type="button" class="bottom-item active" data-view="home" aria-current="page">⌂<span>Inicio</span></button>

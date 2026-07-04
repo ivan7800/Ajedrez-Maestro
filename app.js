@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'ajedrez-maestro-pro:v1';
-  const APP_VERSION = '1.9.0-github-ready';
+  const APP_VERSION = '1.5.0-final-github';
   const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   const DB_NAME = 'ajedrez-maestro-pro-db';
   const DB_VERSION = 1;
@@ -11,9 +11,6 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[ch]));
   const dateKey = (date = new Date()) => {
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
     return local.toISOString().slice(0, 10);
@@ -385,7 +382,7 @@
 
   const defaultProgress = () => ({
     lessons: {}, puzzles: {}, points: 0, streak: 0, lastDaily: null,
-    theme: 'dark', boardSkin: 'classic', boardFlipped: false,
+    theme: 'dark', boardFlipped: false,
     play: { color: 'w', difficulty: 'training', flipped: false },
     games: { played: 0, wins: 0, draws: 0, losses: 0 },
     exam: { index: 0, score: 0, done: false },
@@ -415,8 +412,7 @@
       points: clampInt(source.points, 0, 999999),
       streak: clampInt(source.streak, 0, 3650),
       lastDaily: /^\d{4}-\d{2}-\d{2}$/.test(source.lastDaily || '') ? source.lastDaily : null,
-      theme: ['light','dark','midnight'].includes(source.theme) ? source.theme : 'dark',
-      boardSkin: ['classic','esmeralda','ocean','noche','coral','madera','onix'].includes(source.boardSkin) ? source.boardSkin : 'classic',
+      theme: source.theme === 'light' ? 'light' : 'dark',
       boardFlipped: Boolean(source.boardFlipped),
       play: {
         color: source.play?.color === 'b' ? 'b' : 'w',
@@ -466,24 +462,14 @@
   function openAnalyticsDb() {
     if (!('indexedDB' in window)) return Promise.resolve(null);
     return new Promise(resolve => {
-      let request;
-      try {
-        request = indexedDB.open(DB_NAME, DB_VERSION);
-      } catch {
-        resolve(null);
-        return;
-      }
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
-        try {
-          const db = request.result;
-          if (!db.objectStoreNames.contains(GAME_STORE)) {
-            const store = db.createObjectStore(GAME_STORE, { keyPath: 'id' });
-            store.createIndex('date', 'date', { unique: false });
-            store.createIndex('difficulty', 'difficulty', { unique: false });
-            store.createIndex('result', 'result', { unique: false });
-          }
-        } catch {
-          resolve(null);
+        const db = request.result;
+        if (!db.objectStoreNames.contains(GAME_STORE)) {
+          const store = db.createObjectStore(GAME_STORE, { keyPath: 'id' });
+          store.createIndex('date', 'date', { unique: false });
+          store.createIndex('difficulty', 'difficulty', { unique: false });
+          store.createIndex('result', 'result', { unique: false });
         }
       };
       request.onsuccess = () => resolve(request.result);
@@ -492,15 +478,10 @@
     });
   }
 
-
   function idbRequest(request) {
     return new Promise((resolve, reject) => {
-      try {
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      } catch (error) {
-        reject(error);
-      }
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
     });
   }
 
@@ -678,18 +659,11 @@
       </div>
       <p class="hint left">${storage}. La precisión es una estimación local basada en pérdida de evaluación material/posicional, no una certificación oficial de Stockfish.</p>
       <div class="analytics-list">
-        ${(analyticsCache.games || []).slice(0, 8).map(record => {
-          const resultLabel = record.result === 'win' ? 'Victoria' : record.result === 'loss' ? 'Derrota' : 'Tablas';
-          const dateLabel = Number.isNaN(new Date(record.date).getTime()) ? 'Fecha desconocida' : new Date(record.date).toLocaleString();
-          const colorLabel = record.playerColor === 'b' ? 'negras' : 'blancas';
-          const accuracy = clampInt(record.analysis?.humanAccuracy, 0, 100);
-          const blunders = clampInt(record.analysis?.blunders, 0, 999);
-          return `
+        ${(analyticsCache.games || []).slice(0, 8).map(record => `
           <article class="analytics-item">
-            <div><strong>${resultLabel} · ${escapeHTML(record.difficulty || 'Sin nivel')}</strong><span>${escapeHTML(dateLabel)} · ${clampInt(record.moveCount, 0, 999)} medias jugadas · ${colorLabel}</span></div>
-            <div class="analytics-badges"><span>${accuracy}% precisión</span><span>${escapeHTML(record.analysis?.phase || 'Partida')}</span><span>${blunders} graves</span></div>
-          </article>`;
-        }).join('') || '<p class="hint left">Juega una partida completa contra la IA para generar el primer informe avanzado.</p>'}
+            <div><strong>${record.result === 'win' ? 'Victoria' : record.result === 'loss' ? 'Derrota' : 'Tablas'} · ${record.difficulty}</strong><span>${new Date(record.date).toLocaleString()} · ${record.moveCount} medias jugadas · ${record.playerColor === 'w' ? 'blancas' : 'negras'}</span></div>
+            <div class="analytics-badges"><span>${record.analysis?.humanAccuracy ?? 0}% precisión</span><span>${record.analysis?.phase || 'Partida'}</span><span>${record.analysis?.blunders || 0} graves</span></div>
+          </article>`).join('') || '<p class="hint left">Juega una partida completa contra la IA para generar el primer informe avanzado.</p>'}
       </div>`;
   }
 
@@ -709,26 +683,9 @@
     URL.revokeObjectURL(a.href);
   }
 
-  function readLocalStorage(key) {
-    try {
-      return window.localStorage?.getItem(key) ?? null;
-    } catch {
-      return null;
-    }
-  }
-
-  function writeLocalStorage(key, value) {
-    try {
-      window.localStorage?.setItem(key, value);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   function loadProgress() {
     try {
-      const raw = readLocalStorage(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       return raw ? normalizeProgress(JSON.parse(raw)) : defaultProgress();
     } catch {
       return defaultProgress();
@@ -737,7 +694,7 @@
 
   function saveProgress() {
     progress = normalizeProgress(progress);
-    writeLocalStorage(STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     renderStats();
   }
 
@@ -767,59 +724,14 @@
     toast(`+${xp} XP · ${reason}`);
   }
 
-  const BOARD_SKINS = ['classic','esmeralda','ocean','noche','coral','madera','onix'];
-  const UI_THEMES = ['dark','light','midnight'];
-
   function applyTheme() {
-    const t = progress.theme || 'dark';
-    document.body.classList.toggle('light', t === 'light');
-    document.body.classList.toggle('theme-midnight', t === 'midnight');
-    applyBoardSkin(progress.boardSkin || 'classic');
-    syncThemeChips();
-    syncSkinBtns();
-  }
-
-  function applyBoardSkin(skin) {
-    document.body.dataset.boardSkin = skin === 'classic' ? '' : skin;
-    if (skin === 'classic') delete document.body.dataset.boardSkin;
-    else document.body.dataset.boardSkin = skin;
-  }
-
-  function syncThemeChips() {
-    $$('.theme-chip').forEach(chip => {
-      chip.classList.toggle('active', chip.dataset.theme === progress.theme);
-    });
-    // legacy button
-    const btn = $('#themeBtn');
-    if (btn) btn.setAttribute('aria-label', `Tema: ${progress.theme}`);
-  }
-
-  function syncSkinBtns() {
-    $$('.skin-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.skin === (progress.boardSkin || 'classic'));
-    });
-  }
-
-  function setTheme(theme) {
-    if (!UI_THEMES.includes(theme)) return;
-    progress.theme = theme;
-    applyTheme();
-    saveProgress();
-    toast(`Tema: ${theme === 'dark' ? 'Oscuro' : theme === 'light' ? 'Claro' : 'Midnight'}`);
+    document.body.classList.toggle('light', progress.theme === 'light');
   }
 
   function toggleTheme() {
-    const idx = UI_THEMES.indexOf(progress.theme);
-    setTheme(UI_THEMES[(idx + 1) % UI_THEMES.length]);
-  }
-
-  function setBoardSkin(skin) {
-    if (!BOARD_SKINS.includes(skin)) return;
-    progress.boardSkin = skin;
-    applyBoardSkin(skin);
-    syncSkinBtns();
+    progress.theme = progress.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
     saveProgress();
-    toast(`Skin: ${skin.charAt(0).toUpperCase() + skin.slice(1)}`);
   }
 
   function navigate(view) {
@@ -862,14 +774,7 @@
     $('#menuBackdrop')?.addEventListener('click', closeMobileMenu);
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMobileMenu(); });
     $('#themeBtn').addEventListener('click', toggleTheme);
-    // Theme chips in settings
-    $$('.theme-chip').forEach(chip => {
-      chip.addEventListener('click', () => setTheme(chip.dataset.theme));
-    });
-    // Board skin buttons in settings
-    $$('.skin-btn').forEach(btn => {
-      btn.addEventListener('click', () => setBoardSkin(btn.dataset.skin));
-    });
+    $('#settingsThemeBtn').addEventListener('click', toggleTheme);
     $('#dailyBtn').addEventListener('click', completeDailyChallenge);
   }
 
@@ -1106,15 +1011,8 @@
         const start = p.color === 'w' ? 6 : 1;
         const promoRow = p.color === 'w' ? 0 : 7;
         const one = idx(r + dir, f);
-        const pushPromo = (to, extra = {}) => {
-          if (r + dir === promoRow) {
-            for (const pt of ['Q','R','B','N']) moves.push({ from, to, ...extra, promotion: pt });
-          } else {
-            push(to, extra);
-          }
-        };
         if (inside(r + dir, f) && !this.board[one]) {
-          pushPromo(one);
+          push(one, r + dir === promoRow ? { promotion: 'Q' } : {});
           const two = idx(r + dir * 2, f);
           if (r === start && !this.board[two]) push(two, { doublePawn: true });
         }
@@ -1124,10 +1022,8 @@
           const to = idx(rr, ff);
           const target = this.board[to];
           const alg = indexToAlg(to);
-          if (target && target.color !== p.color) {
-            if (rr === promoRow) { for (const pt of ['Q','R','B','N']) moves.push({ from, to, promotion: pt }); }
-            else push(to, {});
-          } else if (this.ep === alg) push(to, { enPassant: true });
+          if (target && target.color !== p.color) push(to, rr === promoRow ? { promotion: 'Q' } : {});
+          else if (this.ep === alg) push(to, { enPassant: true });
         }
       }
       if (p.type === 'N') {
@@ -1295,12 +1191,10 @@
     const legalTos = new Map(legal.map(m => [m.to, m]));
     const indices = [...Array(64).keys()];
     if (game.flipped) indices.reverse();
-    indices.forEach((i, visualPosition) => {
+    indices.forEach(i => {
       const square = document.createElement('button');
       square.type = 'button';
       const r = row(i), f = file(i);
-      const visualRow = Math.floor(visualPosition / 8);
-      const visualCol = visualPosition % 8;
       square.className = `square ${(r + f) % 2 ? 'dark' : 'light'}`;
       square.dataset.index = i;
       square.setAttribute('aria-label', boardSquareLabel(game, i, legalTos.has(i)));
@@ -1321,17 +1215,11 @@
         });
         square.appendChild(piece);
       }
-      if (visualCol === 0) {
-        const rankCoord = document.createElement('span');
-        rankCoord.className = 'coord coord-rank';
-        rankCoord.textContent = String(8 - r);
-        square.appendChild(rankCoord);
-      }
-      if (visualRow === 7) {
-        const fileCoord = document.createElement('span');
-        fileCoord.className = 'coord coord-file';
-        fileCoord.textContent = String.fromCharCode(97 + f);
-        square.appendChild(fileCoord);
+      if ((game.flipped ? r === 0 : r === 7) || f === 0) {
+        const coord = document.createElement('span');
+        coord.className = 'coord';
+        coord.textContent = `${f === 0 ? 8 - r : ''}${(game.flipped ? r === 0 : r === 7) ? String.fromCharCode(97 + f) : ''}`;
+        square.appendChild(coord);
       }
       square.addEventListener('click', () => onSquare(i));
       square.addEventListener('dragover', ev => ev.preventDefault());
@@ -1614,21 +1502,8 @@
     } else if (selectedPlaySquare === i) {
       selectedPlaySquare = null;
     } else {
-      const moves = playGame.legalMoves(selectedPlaySquare).filter(m => m.to === i);
-      if (moves.length) {
-        const move = moves[0];
-        if (move.promotion) {
-          showPromoDialog(playerColor()).then(type => {
-            const promoMove = moves.find(m => m.promotion === type) || { ...move, promotion: type };
-            playGame.applyMove(promoMove);
-            selectedPlaySquare = null;
-            $('#playSuggestionBox').hidden = true;
-            renderPlayGame();
-            maybeRecordPlayResult();
-            maybeAiMove();
-          });
-          return;
-        }
+      const move = playGame.legalMoves(selectedPlaySquare).find(m => m.to === i);
+      if (move) {
         playGame.applyMove(move);
         selectedPlaySquare = null;
         $('#playSuggestionBox').hidden = true;
@@ -1736,39 +1611,6 @@
     renderBoardGame();
   }
 
-  // ── PROMOTION DIALOG ─────────────────────────────────────────
-  let promoResolve = null;
-
-  function showPromoDialog(color) {
-    return new Promise(resolve => {
-      promoResolve = resolve;
-      const overlay = $('#promoOverlay');
-      const piecesEl = $('#promoPieces');
-      const pieceTypes = ['Q','R','B','N'];
-      const pieceMap = color === 'w'
-        ? { Q:'♕', R:'♖', B:'♗', N:'♘' }
-        : { Q:'♛', R:'♜', B:'♝', N:'♞' };
-      piecesEl.innerHTML = '';
-      pieceTypes.forEach(type => {
-        const btn = document.createElement('button');
-        btn.className = 'promo-piece-btn';
-        btn.textContent = pieceMap[type];
-        btn.title = { Q:'Dama', R:'Torre', B:'Alfil', N:'Caballo' }[type];
-        btn.setAttribute('aria-label', { Q:'Dama', R:'Torre', B:'Alfil', N:'Caballo' }[type]);
-        btn.style.color = color === 'w' ? 'var(--piece-light)' : 'var(--piece-dark)';
-        btn.style.textShadow = color === 'w' ? '0 2px 0 rgba(0,0,0,.7)' : '0 1px 0 rgba(255,255,255,.45)';
-        btn.addEventListener('click', () => {
-          overlay.classList.remove('visible');
-          promoResolve = null;
-          resolve(type);
-        });
-        piecesEl.appendChild(btn);
-      });
-      overlay.classList.add('visible');
-      piecesEl.firstChild?.focus();
-    });
-  }
-
   function handleBoardSquare(i) {
     const piece = boardGame.pieceAt(i);
     if (selectedSquare === null) {
@@ -1776,19 +1618,8 @@
     } else if (selectedSquare === i) {
       selectedSquare = null;
     } else {
-      const moves = boardGame.legalMoves(selectedSquare).filter(m => m.to === i);
-      if (moves.length) {
-        const move = moves[0];
-        if (move.promotion) {
-          // async promotion
-          showPromoDialog(boardGame.side).then(type => {
-            const promoMove = moves.find(m => m.promotion === type) || { ...move, promotion: type };
-            boardGame.applyMove(promoMove);
-            selectedSquare = null;
-            renderBoardGame();
-          });
-          return;
-        }
+      const move = boardGame.legalMoves(selectedSquare).find(m => m.to === i);
+      if (move) {
         boardGame.applyMove(move);
         selectedSquare = null;
       } else if (piece && piece.color === boardGame.side) {
@@ -2028,9 +1859,5 @@
     refreshAnalytics();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  document.addEventListener('DOMContentLoaded', init);
 })();
