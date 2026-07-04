@@ -1,39 +1,31 @@
-# Release Notes — Ajedrez Maestro Pro v1.9
+# Release Notes — Ajedrez Maestro Pro
 
-## Correcciones críticas
+## v2.0.0 — Auditoría completa multi-perspectiva
 
-- Corregida la rotulación del tablero: ya no aparece `1a` solapado en la casilla inferior; las coordenadas de fila y columna se dibujan por separado.
-- Mejorado el responsive del modo Jugar: en anchos intermedios el panel lateral pasa debajo del tablero y evita cortes visuales.
-- Mejorada la fuente de piezas para que los símbolos de ajedrez se vean más limpios en Windows, Linux, macOS y móvil.
-- Sincronizada la versión real de la app: `APP_VERSION`, README, Service Worker e informe.
-- Añadido guardado tolerante a fallos cuando `localStorage` está bloqueado o no disponible.
-- Añadida apertura segura de IndexedDB cuando el navegador bloquea almacenamiento.
-- Añadido arranque robusto si el script se ejecuta después de `DOMContentLoaded`.
-- Endurecida la salida HTML de la analítica avanzada para evitar inyección accidental si IndexedDB contiene datos manipulados.
-- Mejorado el Service Worker: la instalación ya no falla por completo si un recurso no crítico no puede cachearse en el primer intento.
+### Bugs críticos corregidos
+1. **Drag & drop roto en escritorio**: arrastrar una pieza nunca ejecutaba la jugada (el drop deseleccionaba antes de mover) y además corrompía la selección entre el tablero libre y el de partida. Rediseñado con callbacks por tablero.
+2. **Condición de carrera de la IA**: reiniciar la partida o cambiar de color mientras la IA calculaba (hasta 3,5 s con Stockfish) podía aplicar una jugada obsoleta a la partida nueva, incluso moviendo piezas del jugador. Ahora un token de sesión invalida cualquier cálculo pendiente.
+3. **11 posiciones ilegales en el contenido**: 5 tácticas y 6 finales tenían al rey del bando pasivo en jaque (posiciones imposibles). Además, la FEN de "Lucena" no era la posición de Lucena y "Caballo contra peón pasado" tenía el peón del color equivocado. Todas corregidas y verificadas automáticamente.
+4. **Rendimiento de la IA**: `clone()` hacía round-trip completo de FEN y copiaba el historial entero en cada nodo de búsqueda. La IA Maestro tardaba 12,5 s en partidas largas; ahora ~1,2 s (≈10×).
+5. **Sin detección de triple repetición**: las partidas podían ciclar infinitamente. Añadidas tablas por triple repetición en estado, resultado y analítica.
+6. **Stockfish sin recuperación de fallos**: si el WASM fallaba, cada jugada esperaba 3,5 s de timeout. Ahora se desactiva tras fallos consecutivos, gestiona `onerror` del worker e informa al usuario.
 
-## Validación
+### Robustez y seguridad
+- `parseFEN` rechaza posiciones ilegales (rey del bando que no mueve en jaque, incluye reyes adyacentes).
+- El diálogo de promoción se puede cancelar con Escape o clic fuera, sin fugas de listeners.
+- La jugada de la IA se revalida como legal antes de aplicarse.
 
-- `node --check app.js`: correcto.
-- `node --check sw.js`: correcto.
-- Navegación móvil por menú lateral y bottom nav: correcta.
-- Coordenadas del tablero revisadas: filas y columnas separadas, sin solapamiento en `a1`/`h1`.
-- Responsive intermedio revisado para evitar tablero/panel cortado.
-- Secciones principales: Inicio, Aprender, Jugar, Tablero, Tácticas, Aperturas, Finales, Partidas, Examen, Progreso y Ajustes: correctas.
-- PWA/manifest revisado.
-- CSP revisada sin dependencias externas.
+### Producto y experiencia
+- El **Reto diario** exige actividad real del día (lección, táctica, examen o partida) antes de dar XP.
+- El **examen** ya no permite farmear XP: las repeticiones puntúan pero no re-otorgan experiencia.
+- Notación del historial en español (D/T/A/C) y nombres de piezas en español en los lectores de pantalla.
+- "Deshacer" conserva el resaltado de la última jugada.
 
-## Riesgos pendientes no bloqueantes
+### Verificación
+- Perft correcto en 4 posiciones de referencia (inicial, Kiwipete, pins/al paso, promociones): 20 / 400 / 8.902 / 2.039 / 2.812 / 1.486 nodos exactos.
+- 100 tácticas, 24 aperturas, 18 finales y 18 clásicas validadas automáticamente (FEN legal + solución jugable).
+- Suite de integración de UI (jsdom): 45 comprobaciones, 0 fallos, 0 errores JS.
+- Importación de progreso v1.9 retrocompatible y saneada contra datos corruptos.
 
-- Stockfish WASM puede tardar más en móviles antiguos; existe fallback al motor Maestro.
-- No hay test E2E automatizado en GitHub Actions.
-- No hay exportación PGN completa de partidas.
-- La analítica de precisión es estimada, no equivalente a análisis profundo centipawn completo.
-
-## v1.9 — Corrección visual del tablero
-
-- Corregido el tablero que todavía podía verse cortado en escritorio estrecho, zoom alto o resoluciones intermedias.
-- El panel de motor/historial pasa debajo del tablero antes, evitando que invada la columna del tablero.
-- Reducido el tamaño máximo del tablero a una medida más estable.
-- Ajustado el tamaño real de las piezas para que las torres y piezas de los bordes no se corten.
-- Añadido `overflow` seguro en cartas y casillas para evitar desbordamientos horizontales.
+## v1.9.0 — GitHub Ready (anterior)
+- Stockfish 18 Lite local, analítica IndexedDB, PWA offline, skins de tablero.

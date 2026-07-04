@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'ajedrez-maestro-pro:v1';
-  const APP_VERSION = '1.9.0-github-ready';
+  const APP_VERSION = '2.0.0';
   const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   const DB_NAME = 'ajedrez-maestro-pro-db';
   const DB_VERSION = 1;
@@ -156,11 +156,11 @@
   ];
 
   const ENDGAMES = [
-    { name: 'Mate con dama', level: 'Principiante', goal: 'Llevar al rey rival al borde y cerrar la caja.', steps: ['No ahogues al rey.', 'Usa la dama para cortar filas o columnas.', 'Acerca tu rey.', 'Da mate cuando el rey esté en el borde.'], fen: '8/8/8/8/8/6K1/8/5Q1k w - - 0 1' },
-    { name: 'Mate con torre', level: 'Principiante', goal: 'Cortar al rey enemigo y empujarlo al borde.', steps: ['La torre corta.', 'Tu rey acompaña.', 'Cuando el rey rival se acerque, aleja la torre.', 'Mate en el borde con apoyo del rey.'], fen: '8/8/8/8/8/6K1/8/5R1k w - - 0 1' },
+    { name: 'Mate con dama', level: 'Principiante', goal: 'Llevar al rey rival al borde y cerrar la caja.', steps: ['No ahogues al rey.', 'Usa la dama para cortar filas o columnas.', 'Acerca tu rey.', 'Da mate cuando el rey esté en el borde.'], fen: '8/8/8/8/8/6K1/4Q3/7k w - - 0 1' },
+    { name: 'Mate con torre', level: 'Principiante', goal: 'Cortar al rey enemigo y empujarlo al borde.', steps: ['La torre corta.', 'Tu rey acompaña.', 'Cuando el rey rival se acerque, aleja la torre.', 'Mate en el borde con apoyo del rey.'], fen: '8/8/8/8/8/6K1/4R3/7k w - - 0 1' },
     { name: 'Oposición', level: 'Intermedio', goal: 'Ganar la casilla crítica en finales de rey y peón.', steps: ['Los reyes enfrentados con una casilla entre medio crean oposición.', 'Quien no mueve gana la oposición.', 'Usa la oposición para avanzar el rey.', 'No empujes el peón demasiado pronto.'], fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1' },
     { name: 'Peón pasado', level: 'Intermedio', goal: 'Crear una amenaza que obligue al rival a defender.', steps: ['El peón pasado debe avanzar con apoyo.', 'El rey propio debe escoltarlo.', 'Distrae piezas enemigas.', 'Calcula la carrera de peones.'], fen: '8/8/8/4k3/8/3K4/4P3/8 w - - 0 1' },
-    { name: 'Lucena', level: 'Avanzado', goal: 'Ganar final de torre con peón en séptima.', steps: ['Rey delante del peón.', 'Torre construye puente.', 'Bloquea jaques laterales.', 'Corona con técnica.'], fen: '4K3/4P3/8/8/8/8/5r2/1R2k3 w - - 0 1' },
+    { name: 'Lucena', level: 'Avanzado', goal: 'Ganar final de torre con peón en séptima.', steps: ['Rey delante del peón.', 'Torre construye puente.', 'Bloquea jaques laterales.', 'Corona con técnica.'], fen: '1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1' },
     { name: 'Philidor', level: 'Avanzado', goal: 'Defender final de torre manteniendo la tercera fila.', steps: ['La torre defensora corta en tercera.', 'No dejes avanzar al rey atacante.', 'Cuando el peón avance, jaques por detrás.', 'Actividad defensiva constante.'], fen: '8/4k3/8/4P3/4K3/8/8/R6r b - - 0 1' }
   ];
 
@@ -250,7 +250,7 @@
     ['Caballo gana dama', 'Caballo', 'Principiante', 'c3', 'd5', 'wN', 'bQ'], ['Caballo gana torre', 'Caballo', 'Principiante', 'f3', 'h4', 'wN', 'bR'], ['Caballo al centro', 'Horquilla', 'Intermedio', 'b5', 'd6', 'wN', 'bQ'], ['Caballo activo', 'Horquilla', 'Intermedio', 'e4', 'f6', 'wN', 'bR'], ['Caballo táctico', 'Caballo', 'Intermedio', 'g5', 'e6', 'wN', 'bQ'], ['Caballo captura', 'Caballo', 'Principiante', 'c4', 'b6', 'wN', 'bR'], ['Caballo en h5', 'Horquilla', 'Intermedio', 'f4', 'h5', 'wN', 'bQ'], ['Caballo defensivo', 'Caballo', 'Principiante', 'd2', 'f3', 'wN', 'bR'],
     ['Alfil en diagonal larga', 'Alfil', 'Principiante', 'g2', 'b7', 'wB', 'bR'], ['Alfil captura torre', 'Alfil', 'Intermedio', 'c4', 'f7', 'wB', 'bR'], ['Alfil por diagonal', 'Alfil', 'Intermedio', 'b5', 'e8', 'wB', 'bQ'], ['Alfil incisivo', 'Alfil', 'Principiante', 'h3', 'c8', 'wB', 'bR'], ['Alfil gana dama', 'Alfil', 'Avanzado', 'a2', 'g8', 'wB', 'bQ'], ['Alfil central', 'Alfil', 'Intermedio', 'e2', 'h5', 'wB', 'bR'], ['Alfil activo', 'Alfil', 'Principiante', 'd3', 'h7', 'wB', 'bR'], ['Alfil al flanco', 'Alfil', 'Intermedio', 'f1', 'b5', 'wB', 'bQ'],
     ['Torre a la octava', 'Torre', 'Intermedio', 'a1', 'a8', 'wR', 'bB'], ['Torre gana dama', 'Torre', 'Intermedio', 'h1', 'h7', 'wR', 'bQ'], ['Torre por columna', 'Torre', 'Principiante', 'd1', 'd7', 'wR', 'bR'], ['Torre lateral', 'Torre', 'Intermedio', 'a4', 'h4', 'wR', 'bQ'], ['Torre activa', 'Torre', 'Avanzado', 'f1', 'f7', 'wR', 'bQ'], ['Torre precisa', 'Torre', 'Intermedio', 'b1', 'b8', 'wR', 'bR'], ['Torre en séptima', 'Torre', 'Avanzado', 'g1', 'g7', 'wR', 'bQ'], ['Torre limpia', 'Torre', 'Principiante', 'c1', 'c8', 'wR', 'bB'],
-    ['Dama entra con jaque', 'Dama', 'Intermedio', 'd1', 'd8', 'wQ', 'bR'], ['Dama gana torre', 'Dama', 'Principiante', 'a4', 'h4', 'wQ', 'bR'], ['Dama diagonal', 'Dama', 'Intermedio', 'b3', 'f7', 'wQ', 'bR'], ['Dama central', 'Dama', 'Avanzado', 'e2', 'e7', 'wQ', 'bR'], ['Dama al flanco', 'Dama', 'Intermedio', 'h5', 'e8', 'wQ', 'bR'], ['Dama captura', 'Dama', 'Principiante', 'c2', 'c7', 'wQ', 'bR'], ['Dama activa', 'Dama', 'Intermedio', 'f3', 'a8', 'wQ', 'bR'], ['Dama en diagonal', 'Dama', 'Avanzado', 'g4', 'c8', 'wQ', 'bR']
+    ['Dama entra con jaque', 'Dama', 'Intermedio', 'd1', 'd8', 'wQ', 'bR'], ['Dama gana torre', 'Dama', 'Principiante', 'a4', 'h4', 'wQ', 'bR'], ['Dama diagonal', 'Dama', 'Intermedio', 'b3', 'f7', 'wQ', 'bR'], ['Dama central', 'Dama', 'Avanzado', 'e2', 'e7', 'wQ', 'bR'], ['Dama al flanco', 'Dama', 'Intermedio', 'b5', 'e8', 'wQ', 'bR'], ['Dama captura', 'Dama', 'Principiante', 'c2', 'c7', 'wQ', 'bR'], ['Dama activa', 'Dama', 'Intermedio', 'f3', 'a8', 'wQ', 'bR'], ['Dama en diagonal', 'Dama', 'Avanzado', 'g4', 'c8', 'wQ', 'bR']
   ];
 
   tacticTemplates.forEach((t, index) => {
@@ -267,7 +267,7 @@
     });
   });
 
-  const promotionFiles = ['a', 'b', 'c', 'd', 'f', 'g'];
+  const promotionFiles = ['a', 'b', 'c', 'd', 'e', 'f'];
   promotionFiles.forEach((fileChar, index) => {
     PUZZLES.push({ id: `pp${index + 1}`, title: 'Promoción decisiva', theme: 'Promoción', difficulty: index < 2 ? 'Principiante' : 'Intermedio', fen: miniFen([['e1','wK'], ['h8','bK'], [`${fileChar}7`, 'wP']]), solution: `${fileChar}7${fileChar}8`, prompt: 'El peón pasado ha llegado a la séptima. Remata la ventaja.', explanation: 'Promocionar crea una dama nueva y normalmente decide el final. Calcula siempre si el rey rival puede acercarse.' });
   });
@@ -283,7 +283,7 @@
     ['Caballo negro gana dama', 'Caballo', 'Principiante', 'c6', 'd4', 'bN', 'wQ'], ['Caballo negro activo', 'Caballo', 'Intermedio', 'f6', 'h5', 'bN', 'wR'], ['Caballo negro táctico', 'Horquilla', 'Intermedio', 'b4', 'd3', 'bN', 'wQ'], ['Caballo negro central', 'Caballo', 'Intermedio', 'e5', 'f3', 'bN', 'wR'], ['Caballo negro profundo', 'Horquilla', 'Avanzado', 'g4', 'e3', 'bN', 'wQ'], ['Caballo negro captura', 'Caballo', 'Principiante', 'c5', 'b3', 'bN', 'wR'], ['Caballo negro al borde', 'Caballo', 'Intermedio', 'f5', 'h4', 'bN', 'wQ'], ['Caballo negro defensivo', 'Caballo', 'Principiante', 'd7', 'f6', 'bN', 'wR'],
     ['Alfil negro diagonal', 'Alfil', 'Principiante', 'g7', 'b2', 'bB', 'wR'], ['Alfil negro captura', 'Alfil', 'Intermedio', 'c5', 'f2', 'bB', 'wQ'], ['Alfil negro largo', 'Alfil', 'Intermedio', 'h6', 'c1', 'bB', 'wR'], ['Alfil negro táctico', 'Alfil', 'Avanzado', 'a7', 'g1', 'bB', 'wQ'], ['Alfil negro activo', 'Alfil', 'Principiante', 'd6', 'h2', 'bB', 'wR'], ['Alfil negro preciso', 'Alfil', 'Intermedio', 'f8', 'b4', 'bB', 'wQ'], ['Alfil negro incisivo', 'Alfil', 'Avanzado', 'e7', 'h4', 'bB', 'wR'], ['Alfil negro gana pieza', 'Alfil', 'Principiante', 'b6', 'f2', 'bB', 'wR'],
     ['Torre negra en columna', 'Torre', 'Intermedio', 'a8', 'a1', 'bR', 'wB'], ['Torre negra gana dama', 'Torre', 'Intermedio', 'b8', 'b1', 'bR', 'wQ'], ['Torre negra activa', 'Torre', 'Principiante', 'd8', 'd2', 'bR', 'wR'], ['Torre negra lateral', 'Torre', 'Intermedio', 'h7', 'a7', 'bR', 'wQ'], ['Torre negra precisa', 'Torre', 'Avanzado', 'f8', 'f2', 'bR', 'wQ'], ['Torre negra séptima', 'Torre', 'Intermedio', 'c8', 'c2', 'bR', 'wR'], ['Torre negra limpia', 'Torre', 'Principiante', 'g8', 'g2', 'bR', 'wB'], ['Torre negra por fila', 'Torre', 'Avanzado', 'a6', 'h6', 'bR', 'wQ'],
-    ['Dama negra entra', 'Dama', 'Intermedio', 'd8', 'd1', 'bQ', 'wR'], ['Dama negra diagonal', 'Dama', 'Intermedio', 'b6', 'f2', 'bQ', 'wR'], ['Dama negra central', 'Dama', 'Avanzado', 'e7', 'e2', 'bQ', 'wR'], ['Dama negra al flanco', 'Dama', 'Intermedio', 'h4', 'd4', 'bQ', 'wR'], ['Dama negra captura', 'Dama', 'Principiante', 'c7', 'c2', 'bQ', 'wR'], ['Dama negra larga', 'Dama', 'Intermedio', 'f6', 'a1', 'bQ', 'wR'], ['Dama negra precisa', 'Dama', 'Avanzado', 'g5', 'c1', 'bQ', 'wR'], ['Dama negra activa', 'Dama', 'Principiante', 'a5', 'a2', 'bQ', 'wR']
+    ['Dama negra entra', 'Dama', 'Intermedio', 'd8', 'd1', 'bQ', 'wR'], ['Dama negra diagonal', 'Dama', 'Intermedio', 'b6', 'f2', 'bQ', 'wR'], ['Dama negra central', 'Dama', 'Avanzado', 'e7', 'e2', 'bQ', 'wR'], ['Dama negra al flanco', 'Dama', 'Intermedio', 'a4', 'd4', 'bQ', 'wR'], ['Dama negra captura', 'Dama', 'Principiante', 'c7', 'c2', 'bQ', 'wR'], ['Dama negra larga', 'Dama', 'Intermedio', 'f6', 'a1', 'bQ', 'wR'], ['Dama negra precisa', 'Dama', 'Avanzado', 'g5', 'c1', 'bQ', 'wR'], ['Dama negra activa', 'Dama', 'Principiante', 'a7', 'a2', 'bQ', 'wR']
   ];
 
   blackTacticTemplates.forEach((t, index) => {
@@ -300,7 +300,7 @@
     });
   });
 
-  ['a', 'b', 'c', 'd', 'f', 'g'].forEach((fileChar, index) => {
+  ['a', 'b', 'c', 'd', 'e', 'f'].forEach((fileChar, index) => {
     PUZZLES.push({ id: `bp${index + 1}`, title: 'Promoción negra decisiva', theme: 'Promoción', difficulty: index < 2 ? 'Principiante' : 'Intermedio', fen: miniFen([['h1','wK'], ['e8','bK'], [`${fileChar}2`, 'bP']], 'b'), solution: `${fileChar}2${fileChar}1`, prompt: 'Juegan negras. El peón pasado está a un paso de coronar.', explanation: 'La promoción convierte el peón en una dama y cambia por completo el final.' });
   });
 
@@ -336,10 +336,10 @@
     { name: 'Dama contra peón en séptima', level: 'Avanzado', goal: 'Coordinar jaques para acercar el rey.', steps: ['Da jaques obligando al rey a tapar.', 'Acerca tu rey en los tempos.', 'Cuidado con peones de torre y alfil.', 'No permitas coronación con jaque.'], fen: '4k3/1P6/8/8/8/8/8/4K2Q w - - 0 1' },
     { name: 'Torre detrás del peón pasado', level: 'Intermedio', goal: 'Colocar la torre en la posición más activa.', steps: ['Torre detrás del peón propio.', 'Torre detrás del peón rival si defiendes.', 'Activa el rey.', 'Evita la torre pasiva delante del peón.'], fen: '8/8/8/4k3/4P3/8/4K3/R7 w - - 0 1' },
     { name: 'Alfiles de distinto color', level: 'Avanzado', goal: 'Entender ataque y defensa en diagonales opuestas.', steps: ['Con peones en un flanco suele ser tablas.', 'Con ataque al rey puede ser muy peligroso.', 'Bloquea en casillas del color correcto.', 'Crea dos debilidades.'], fen: '8/8/3bk3/8/3B4/4K3/4P3/8 w - - 0 1' },
-    { name: 'Caballo contra peón pasado', level: 'Intermedio', goal: 'Usar el caballo para bloquear y atacar.', steps: ['El caballo bloquea muy bien.', 'Busca horquillas al rey y peón.', 'No alejes el rey defensor.', 'Calcula tiempos de coronación.'], fen: '8/8/8/4k3/4P3/3N4/4K3/8 w - - 0 1' },
-    { name: 'Pareja de alfiles en final', level: 'Avanzado', goal: 'Abrir la posición para usar ambos colores.', steps: ['Abre diagonales.', 'Crea amenazas en ambos flancos.', 'Evita bloquear tus propios alfiles.', 'El rey centralizado remata.'], fen: '8/8/4k3/8/2B1B3/4K3/4P3/8 w - - 0 1' },
+    { name: 'Caballo contra peón pasado', level: 'Intermedio', goal: 'Usar el caballo para bloquear y atacar.', steps: ['El caballo bloquea muy bien.', 'Busca horquillas al rey y peón.', 'No alejes el rey defensor.', 'Calcula tiempos de coronación.'], fen: '8/8/8/4k3/4p3/8/4K3/2N5 w - - 0 1' },
+    { name: 'Pareja de alfiles en final', level: 'Avanzado', goal: 'Abrir la posición para usar ambos colores.', steps: ['Abre diagonales.', 'Crea amenazas en ambos flancos.', 'Evita bloquear tus propios alfiles.', 'El rey centralizado remata.'], fen: '8/8/3k4/8/2B1B3/4K3/4P3/8 w - - 0 1' },
     { name: 'Torre activa defensiva', level: 'Intermedio', goal: 'Buscar jaques por detrás en vez de defensa pasiva.', steps: ['No pegues la torre al peón si puedes dar jaques.', 'Ataca peones desde atrás.', 'Mantén distancia lateral.', 'El rey defensor corta el avance.'], fen: '8/4k3/8/4P3/4K3/8/r7/8 b - - 0 1' },
-    { name: 'Final de damas: jaque perpetuo', level: 'Avanzado', goal: 'Salvar posiciones con actividad y jaques.', steps: ['Busca rey expuesto.', 'No cambies damas si pierdes final.', 'Mantén jaques seguros.', 'Evita simplificar sin cálculo.'], fen: '6k1/8/8/8/8/8/5Q2/6Kq b - - 0 1' },
+    { name: 'Final de damas: jaque perpetuo', level: 'Avanzado', goal: 'Salvar posiciones con actividad y jaques.', steps: ['Busca rey expuesto.', 'No cambies damas si pierdes final.', 'Mantén jaques seguros.', 'Evita simplificar sin cálculo.'], fen: '6k1/8/P7/3q4/8/8/1Q6/6K1 b - - 0 1' },
     { name: 'Zugzwang básico', level: 'Experto', goal: 'Forzar al rival a empeorar por obligación.', steps: ['Quita jugadas útiles.', 'Mantén oposición.', 'No rompas la posición antes de tiempo.', 'El turno puede valer una pieza.'], fen: '8/8/3k4/3P4/3K4/8/8/8 b - - 0 1' },
     { name: 'Triangulación', level: 'Experto', goal: 'Perder un tiempo para ceder el turno malo.', steps: ['Usa el rey para volver a posición similar.', 'Cambia el turno.', 'Fuerza zugzwang.', 'Necesita espacio de maniobra.'], fen: '8/8/8/3k4/3P4/3K4/8/8 w - - 0 1' },
     { name: 'Fortaleza', level: 'Experto', goal: 'Construir una posición que no pueda romperse.', steps: ['Bloquea entradas.', 'No persigas material inútil.', 'Mantén piezas en casillas clave.', 'Obliga al rival a repetir.'], fen: '8/8/8/3k4/3P4/3K4/2B5/8 b - - 0 1' }
@@ -384,11 +384,11 @@
   );
 
   const defaultProgress = () => ({
-    lessons: {}, puzzles: {}, points: 0, streak: 0, lastDaily: null,
+    lessons: {}, puzzles: {}, points: 0, streak: 0, lastDaily: null, lastActivity: null,
     theme: 'dark', boardSkin: 'classic', boardFlipped: false,
     play: { color: 'w', difficulty: 'training', flipped: false },
     games: { played: 0, wins: 0, draws: 0, losses: 0 },
-    exam: { index: 0, score: 0, done: false },
+    exam: { index: 0, score: 0, done: false, completedOnce: false },
     errors: { tactics: 0, openings: 0, endgames: 0 }
   });
 
@@ -415,6 +415,7 @@
       points: clampInt(source.points, 0, 999999),
       streak: clampInt(source.streak, 0, 3650),
       lastDaily: /^\d{4}-\d{2}-\d{2}$/.test(source.lastDaily || '') ? source.lastDaily : null,
+      lastActivity: /^\d{4}-\d{2}-\d{2}$/.test(source.lastActivity || '') ? source.lastActivity : null,
       theme: ['light','dark','midnight'].includes(source.theme) ? source.theme : 'dark',
       boardSkin: ['classic','esmeralda','ocean','noche','coral','madera','onix'].includes(source.boardSkin) ? source.boardSkin : 'classic',
       boardFlipped: Boolean(source.boardFlipped),
@@ -432,7 +433,8 @@
       exam: {
         index: done ? EXAM.length : index,
         score: clampInt(exam.score, 0, EXAM.length),
-        done
+        done,
+        completedOnce: Boolean(exam.completedOnce) || done
       },
       errors: {
         tactics: clampInt(source.errors?.tactics, 0, 9999),
@@ -458,7 +460,10 @@
   let puzzleSolvedThisAttempt = false;
   let aiThinking = false;
   let playResultRecorded = false;
+  let playSession = 0; // invalida cálculos de IA pendientes al reiniciar la partida
   let stockfishWorker = null;
+  let stockfishFailures = 0;
+  let stockfishDisabled = false;
   let stockfishStatus = 'Stockfish 18 Lite incluido. Si el navegador no soporta WASM, se usará el motor Maestro offline.';
   let analyticsCache = { games: [], summary: null, indexedDbAvailable: false };
 
@@ -950,6 +955,7 @@
   function completeLesson(lesson) {
     if (!progress.lessons[lesson.id]) {
       progress.lessons[lesson.id] = true;
+      markActivityToday();
       addPoints(lesson.xp, 'Lección completada');
     } else {
       toast('Esta lección ya estaba completada.');
@@ -958,10 +964,18 @@
     renderRoadmap();
   }
 
+  function markActivityToday() {
+    progress.lastActivity = todayKey();
+  }
+
   function completeDailyChallenge() {
     const today = todayKey();
     if (progress.lastDaily === today) {
       toast('El reto diario de hoy ya está completado.');
+      return;
+    }
+    if (progress.lastActivity !== today) {
+      toast('Completa hoy una lección, táctica, pregunta de examen o partida y vuelve a reclamar el reto.');
       return;
     }
     const yesterday = dateKey(new Date(Date.now() - 86400000));
@@ -1047,11 +1061,27 @@
         q: pieceAt('e8')?.type === 'K' && pieceAt('e8')?.color === 'b' && pieceAt('a8')?.type === 'R' && pieceAt('a8')?.color === 'b'
       };
       if (castling !== '-' && [...castling].some(right => !validCastle[right])) throw new Error('Derechos de enroque incoherentes con la posición');
+      // El rey del bando que NO mueve no puede estar en jaque: posición ilegal.
+      const probe = Object.create(ChessGame.prototype);
+      probe.board = board;
+      const notToMove = side === 'w' ? 'b' : 'w';
+      const idleKing = board.findIndex(p => p && p.color === notToMove && p.type === 'K');
+      if (idleKing !== -1 && probe.isAttacked(idleKing, side)) throw new Error('Posición ilegal: el rey que no mueve está en jaque');
       return { fen: cleanFen, board, side, castling: castling === '-' ? '' : castling, ep, halfmove: Number(half), fullmove: Number(full) };
     }
     clone() {
-      const c = new ChessGame(this.toFEN());
-      c.history = JSON.parse(JSON.stringify(this.history));
+      // Clon estructural ligero: sin round-trip FEN ni copia del historial.
+      // El historial solo pertenece a la partida real; los clones se usan
+      // para legalidad y búsqueda, donde copiarlo era O(n²) y congelaba la IA.
+      const c = Object.create(ChessGame.prototype);
+      c.board = this.board.map(p => p ? { color: p.color, type: p.type } : null);
+      c.side = this.side;
+      c.castling = this.castling;
+      c.ep = this.ep;
+      c.halfmove = this.halfmove;
+      c.fullmove = this.fullmove;
+      c.fen = this.fen;
+      c.history = [];
       c.lastMove = this.lastMove ? { ...this.lastMove } : null;
       c.flipped = this.flipped;
       return c;
@@ -1169,7 +1199,7 @@
       const piece = this.board[move.from];
       if (!piece) return false;
       const captured = move.enPassant ? this.board[idx(row(move.from), file(move.to))] : this.board[move.to];
-      if (record) this.history.push({ fen: this.toFEN(), san: this.moveLabel(move, captured) });
+      if (record) this.history.push({ fen: this.toFEN(), san: this.moveLabel(move, captured), from: move.from, to: move.to });
       this.board[move.to] = { ...piece };
       this.board[move.from] = null;
       if (move.promotion) this.board[move.to].type = move.promotion;
@@ -1206,8 +1236,9 @@
       const p = this.board[move.from];
       const from = indexToAlg(move.from), to = indexToAlg(move.to);
       if (move.castle) return move.castle.toLowerCase() === 'k' ? 'O-O' : 'O-O-O';
-      const name = p.type === 'P' ? '' : p.type;
-      return `${name}${captured ? 'x' : ''}${to}${move.promotion ? '=' + move.promotion : ''} (${from}-${to})`;
+      const ES = { P: '', N: 'C', B: 'A', R: 'T', Q: 'D', K: 'R' };
+      const name = ES[p.type] ?? p.type;
+      return `${name}${captured ? 'x' : ''}${to}${move.promotion ? '=' + (ES[move.promotion] || move.promotion) : ''} (${from}-${to})`;
     }
     isKingInCheck(color) {
       const king = this.board.findIndex(p => p && p.color === color && p.type === 'K');
@@ -1255,8 +1286,18 @@
       }
       return false;
     }
+    repetitionCount() {
+      // Solo la partida real conserva historial; los clones devuelven 1.
+      if (this.history.length < 8) return 1;
+      const key = fen => fen.split(' ').slice(0, 4).join(' ');
+      const current = key(this.toFEN());
+      let count = 1;
+      for (const h of this.history) if (key(h.fen) === current) count++;
+      return count;
+    }
     status() {
       if (this.halfmove >= 100) return 'Tablas por regla de los 50 movimientos.';
+      if (this.repetitionCount() >= 3) return 'Tablas por triple repetición.';
       if (this.isInsufficientMaterial()) return 'Tablas por material insuficiente.';
       const check = this.isKingInCheck(this.side);
       const moves = this.allLegalMoves(this.side);
@@ -1270,6 +1311,8 @@
       const keep = this.history.slice();
       this.loadFEN(last.fen);
       this.history = keep;
+      const prev = this.history[this.history.length - 1];
+      this.lastMove = prev && Number.isInteger(prev.from) ? { from: prev.from, to: prev.to } : null;
       return true;
     }
   }
@@ -1282,10 +1325,14 @@
   function indexToAlg(i) { return String.fromCharCode(97 + file(i)) + (8 - row(i)); }
   function moveCode(m) { return indexToAlg(m.from) + indexToAlg(m.to) + (m.promotion ? m.promotion.toLowerCase() : ''); }
 
+  const PIECE_NAMES_ES = { K: 'rey', Q: 'dama', R: 'torre', B: 'alfil', N: 'caballo', P: 'peón' };
+
   function boardSquareLabel(game, i, isLegalTarget) {
     const coord = indexToAlg(i);
     const piece = game.board[i];
-    const pieceName = piece ? `${piece.color === 'w' ? 'blanca' : 'negra'} ${piece.type}` : 'vacía';
+    const pieceName = piece
+      ? `${PIECE_NAMES_ES[piece.type] || piece.type} ${piece.color === 'w' ? (piece.type === 'Q' || piece.type === 'R' ? 'blanca' : 'blanco') : (piece.type === 'Q' || piece.type === 'R' ? 'negra' : 'negro')}`
+      : 'vacía';
     return `${coord}, ${pieceName}${isLegalTarget ? ', destino legal' : ''}`;
   }
 
@@ -1314,11 +1361,13 @@
         piece.className = `piece ${p.color === 'w' ? 'white' : 'black'}`;
         piece.textContent = PIECES[p.color + p.type];
         piece.draggable = p.color === game.side && !options.noDrag;
-        piece.addEventListener('dragstart', ev => {
-          ev.dataTransfer.setData('text/plain', String(i));
-          selectedSquare = i;
-          renderBoardGame();
-        });
+        if (piece.draggable) {
+          piece.addEventListener('dragstart', ev => {
+            ev.dataTransfer.setData('text/plain', String(i));
+            ev.dataTransfer.effectAllowed = 'move';
+            if (options.onDragStart) options.onDragStart(i);
+          });
+        }
         square.appendChild(piece);
       }
       if (visualCol === 0) {
@@ -1338,8 +1387,8 @@
       square.addEventListener('drop', ev => {
         ev.preventDefault();
         const from = Number(ev.dataTransfer.getData('text/plain'));
-        onSquare(from, true);
-        onSquare(i, true);
+        if (!Number.isInteger(from) || from < 0 || from > 63 || from === i) return;
+        if (options.onDrop) options.onDrop(from, i);
       });
       container.appendChild(square);
     });
@@ -1388,6 +1437,7 @@
 
   function terminalResult(game) {
     if (game.halfmove >= 100) return { result: 'draw', text: 'Tablas por regla de los 50 movimientos.' };
+    if (game.repetitionCount() >= 3) return { result: 'draw', text: 'Tablas por triple repetición.' };
     if (game.isInsufficientMaterial()) return { result: 'draw', text: 'Tablas por material insuficiente.' };
     const moves = game.allLegalMoves(game.side);
     if (moves.length) return null;
@@ -1463,7 +1513,17 @@
     return game.allLegalMoves(game.side).find(move => moveCode(move).toLowerCase() === desired || moveCode(move).replace(/q$/, '').toLowerCase() === desired.replace(/q$/, '')) || null;
   }
 
+  function disableStockfish(reason) {
+    stockfishDisabled = true;
+    stockfishStatus = reason || 'Stockfish no disponible en este navegador; usando motor Maestro offline.';
+    if (stockfishWorker) {
+      try { stockfishWorker.terminate(); } catch {}
+      stockfishWorker = null;
+    }
+  }
+
   async function ensureStockfishWorker() {
+    if (stockfishDisabled) throw new Error('Stockfish desactivado');
     if (stockfishWorker) return stockfishWorker;
     if (!('Worker' in window) || !('fetch' in window)) throw new Error('Worker no disponible');
     const candidates = ['stockfish-18-lite-single.js', 'stockfish.js'];
@@ -1476,6 +1536,9 @@
     }
     if (!enginePath) throw new Error('Motor Stockfish no encontrado');
     stockfishWorker = new Worker(enginePath);
+    stockfishWorker.addEventListener('error', () => {
+      disableStockfish('Stockfish falló al iniciarse; usando motor Maestro offline.');
+    });
     stockfishStatus = enginePath.includes('18') ? 'Stockfish 18 Lite incluido y activo.' : 'Stockfish externo detectado y listo.';
     stockfishWorker.postMessage('uci');
     stockfishWorker.postMessage('isready');
@@ -1509,12 +1572,20 @@
 
   async function chooseAiMoveAsync(game, level = playDifficulty()) {
     if (level.stockfish) {
-      try {
-        const uci = await askStockfishBestMove(game, level.depth || 10);
-        const move = findMoveByUci(game, uci);
-        if (move) return move;
-      } catch (error) {
-        stockfishStatus = 'Stockfish no está incluido; usando motor Maestro offline.';
+      if (!stockfishDisabled) {
+        try {
+          const uci = await askStockfishBestMove(game, level.depth || 10);
+          const move = findMoveByUci(game, uci);
+          if (move) {
+            stockfishFailures = 0;
+            return move;
+          }
+          stockfishFailures++;
+        } catch {
+          stockfishFailures++;
+          stockfishStatus = 'Stockfish no responde; usando motor Maestro offline.';
+        }
+        if (stockfishFailures >= 2) disableStockfish('Stockfish no disponible tras varios intentos; motor Maestro offline activo.');
       }
       return chooseAiMove(game, AI_LEVELS[level.fallbackKey] || AI_LEVELS.master);
     }
@@ -1583,6 +1654,7 @@
   }
 
   function startPlayGame() {
+    playSession++;
     playGame.loadFEN(START_FEN);
     playGame.flipped = progress.play.flipped || playerColor() === 'b';
     selectedPlaySquare = null;
@@ -1619,9 +1691,10 @@
         const move = moves[0];
         if (move.promotion) {
           showPromoDialog(playerColor()).then(type => {
+            selectedPlaySquare = null;
+            if (!type) { renderPlayGame(); return; }
             const promoMove = moves.find(m => m.promotion === type) || { ...move, promotion: type };
             playGame.applyMove(promoMove);
-            selectedPlaySquare = null;
             $('#playSuggestionBox').hidden = true;
             renderPlayGame();
             maybeRecordPlayResult();
@@ -1649,11 +1722,22 @@
   function maybeAiMove() {
     if (!playGame || aiThinking || playGame.side !== aiColor() || terminalResult(playGame)) return;
     aiThinking = true;
+    const session = playSession;
     renderPlayGame();
     window.setTimeout(async () => {
-      const move = await chooseAiMoveAsync(playGame);
-      if (move) playGame.applyMove(move);
+      let move = null;
+      try {
+        move = await chooseAiMoveAsync(playGame);
+      } catch { move = null; }
+      // La partida pudo reiniciarse o cambiar de color durante el cálculo:
+      // descartar cualquier jugada obsoleta.
+      if (session !== playSession) return;
       aiThinking = false;
+      const stillAiTurn = playGame.side === aiColor() && !terminalResult(playGame);
+      if (move && stillAiTurn) {
+        const legal = playGame.legalMoves(move.from).some(m => m.to === move.to && m.promotion === move.promotion);
+        if (legal) playGame.applyMove(move);
+      }
       renderPlayGame();
       maybeRecordPlayResult();
     }, playDifficulty().stockfish ? 80 : 180);
@@ -1680,6 +1764,7 @@
     const result = terminalResult(playGame);
     if (!result || playResultRecorded) return;
     playResultRecorded = true;
+    markActivityToday();
     const record = buildGameRecord(playGame, result);
     progress.games.played++;
     if (result.result === 'draw') progress.games.draws++;
@@ -1698,7 +1783,15 @@
 
   function renderPlayGame() {
     if (!playGame) return;
-    renderBoard($('#playBoard'), playGame, selectedPlaySquare, handlePlaySquare, { noDrag: aiThinking || playGame.side !== playerColor() });
+    renderBoard($('#playBoard'), playGame, selectedPlaySquare, handlePlaySquare, {
+      noDrag: aiThinking || playGame.side !== playerColor(),
+      onDragStart: i => { selectedPlaySquare = i; renderPlayGame(); },
+      onDrop: (from, to) => {
+        if (aiThinking || playGame.side !== playerColor()) return;
+        selectedPlaySquare = from;
+        handlePlaySquare(to);
+      }
+    });
     const level = playDifficulty();
     const result = terminalResult(playGame);
     const material = materialScore(playGame);
@@ -1748,6 +1841,15 @@
       const pieceMap = color === 'w'
         ? { Q:'♕', R:'♖', B:'♗', N:'♘' }
         : { Q:'♛', R:'♜', B:'♝', N:'♞' };
+      const finish = type => {
+        overlay.classList.remove('visible');
+        overlay.removeEventListener('click', onBackdrop);
+        document.removeEventListener('keydown', onKey);
+        promoResolve = null;
+        resolve(type);
+      };
+      const onBackdrop = ev => { if (ev.target === overlay) finish(null); };
+      const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); finish(null); } };
       piecesEl.innerHTML = '';
       pieceTypes.forEach(type => {
         const btn = document.createElement('button');
@@ -1757,13 +1859,11 @@
         btn.setAttribute('aria-label', { Q:'Dama', R:'Torre', B:'Alfil', N:'Caballo' }[type]);
         btn.style.color = color === 'w' ? 'var(--piece-light)' : 'var(--piece-dark)';
         btn.style.textShadow = color === 'w' ? '0 2px 0 rgba(0,0,0,.7)' : '0 1px 0 rgba(255,255,255,.45)';
-        btn.addEventListener('click', () => {
-          overlay.classList.remove('visible');
-          promoResolve = null;
-          resolve(type);
-        });
+        btn.addEventListener('click', () => finish(type));
         piecesEl.appendChild(btn);
       });
+      overlay.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKey);
       overlay.classList.add('visible');
       piecesEl.firstChild?.focus();
     });
@@ -1780,11 +1880,11 @@
       if (moves.length) {
         const move = moves[0];
         if (move.promotion) {
-          // async promotion
           showPromoDialog(boardGame.side).then(type => {
+            selectedSquare = null;
+            if (!type) { renderBoardGame(); return; }
             const promoMove = moves.find(m => m.promotion === type) || { ...move, promotion: type };
             boardGame.applyMove(promoMove);
-            selectedSquare = null;
             renderBoardGame();
           });
           return;
@@ -1802,7 +1902,10 @@
   }
 
   function renderBoardGame() {
-    renderBoard($('#chessBoard'), boardGame, selectedSquare, handleBoardSquare);
+    renderBoard($('#chessBoard'), boardGame, selectedSquare, handleBoardSquare, {
+      onDragStart: i => { selectedSquare = i; renderBoardGame(); },
+      onDrop: (from, to) => { selectedSquare = from; handleBoardSquare(to); }
+    });
     $('#turnBadge').textContent = `Turno: ${boardGame.side === 'w' ? 'Blancas' : 'Negras'}`;
     $('#statusBadge').textContent = boardGame.status();
     $('#fenInput').value = boardGame.toFEN();
@@ -1851,6 +1954,7 @@
           puzzleSolvedThisAttempt = true;
           $('#puzzleFeedback').className = 'feedback ok';
           $('#puzzleFeedback').textContent = 'Correcto. Has encontrado la idea principal.';
+          markActivityToday();
           if (!progress.puzzles[p.id]) {
             progress.puzzles[p.id] = true;
             addPoints(p.difficulty === 'Principiante' ? 100 : p.difficulty === 'Intermedio' ? 140 : 180, 'Táctica resuelta');
@@ -1902,22 +2006,27 @@
   function answerExam(i) {
     const ex = progress.exam;
     const item = EXAM[ex.index];
+    markActivityToday();
     if (i === item.correct) {
       ex.score++;
-      progress.points += item.xp;
-      toast(`Correcto · +${item.xp} XP`);
+      if (ex.completedOnce) {
+        toast('Correcto · repaso sin XP adicional');
+      } else {
+        progress.points += item.xp;
+        toast(`Correcto · +${item.xp} XP`);
+      }
     } else {
       progress.errors.openings++;
       toast('Respuesta incorrecta. La app te recomienda repasar el curso.');
     }
     ex.index++;
-    if (ex.index >= EXAM.length) ex.done = true;
+    if (ex.index >= EXAM.length) { ex.done = true; ex.completedOnce = true; }
     saveProgress();
     renderExam();
   }
 
   function restartExam() {
-    progress.exam = { index: 0, score: 0, done: false };
+    progress.exam = { index: 0, score: 0, done: false, completedOnce: Boolean(progress.exam?.completedOnce) };
     saveProgress();
     renderExam();
   }

@@ -1,8 +1,10 @@
-# Ajedrez Maestro Pro — v1.9 GitHub Ready
+# Ajedrez Maestro Pro — v2.0
 
 App web de ajedrez offline-first, preparada para GitHub Pages y uso como PWA instalable.
 
 ## Qué incluye
+
+- **v2.0**: motor verificado con perft (generación de movimientos 100% correcta), tablas por triple repetición, validación de FEN ilegales, arrastrar y soltar reparado en escritorio, IA hasta 10× más rápida en partidas largas y 11 posiciones de contenido corregidas.
 
 - Curso ampliado por niveles: principiante, intermedio, avanzado y experto.
 - Tácticas, aperturas, finales, partidas clásicas y examen completo.
@@ -48,7 +50,7 @@ http://localhost:8080
 
 ## Stockfish incluido
 
-La versión v1.9 incluye Stockfish.js 18 Lite Single como motor WASM local:
+La versión v2.0 incluye Stockfish.js 18 Lite Single como motor WASM local:
 
 - `stockfish-18-lite-single.js`
 - `stockfish-18-lite-single.wasm`
