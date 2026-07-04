@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ajedrez-maestro-pro-v2.0.0';
+const CACHE_NAME = 'ajedrez-maestro-pro-v1.9.0';
 const APP_SHELL = [
   './',
   './index.html',
