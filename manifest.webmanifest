@@ -1,7 +1,7 @@
 {
   "name": "Ajedrez Maestro Pro",
   "short_name": "Ajedrez Pro",
-  "description": "Academia interactiva para aprender ajedrez desde cero hasta nivel avanzado.",
+  "description": "Academia interactiva para aprender ajedrez desde cero hasta nivel maestro.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

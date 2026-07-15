@@ -233,6 +233,27 @@
             <div class="button-row">
               <button class="secondary-btn" id="prevPuzzleBtn">Anterior</button>
               <button class="secondary-btn" id="nextPuzzleBtn">Siguiente</button>
+              <button class="secondary-btn" id="recommendPuzzleBtn">Recomendado</button>
+            </div>
+          </div>
+          <div class="button-row wrap tactics-meta-row">
+            <span class="soft-badge" id="puzzleRatingBadge">Rating táctico: 1200</span>
+            <span class="soft-badge" id="puzzleDueBadge">Sin repasos pendientes</span>
+            <span class="soft-badge" id="rushBestBadge">Mejor Puzzle Rush: 0</span>
+          </div>
+          <div class="glass-card panel rush-panel">
+            <div class="section-head compact-head">
+              <div>
+                <span class="eyebrow">Modo contrarreloj</span>
+                <h3>Puzzle Rush (90s)</h3>
+                <p class="hint left">Resuelve tácticas seguidas contra el reloj. Cada fallo resta 5 segundos. Automatiza el reconocimiento de patrones.</p>
+              </div>
+              <div class="button-row">
+                <span class="soft-badge" id="rushTimer" hidden>90s</span>
+                <span class="soft-badge" id="rushScoreLive" hidden>Aciertos: 0</span>
+                <button class="primary-btn" id="rushStartBtn">Empezar Puzzle Rush</button>
+                <button class="danger-btn" id="rushStopBtn" hidden>Terminar</button>
+              </div>
             </div>
           </div>
           <div class="training-layout">
@@ -320,6 +341,26 @@
             <article class="glass-card panel">
               <h3>Áreas de mejora</h3>
               <div id="weaknessList" class="daily-plan"></div>
+            </article>
+            <article class="glass-card panel wide-panel">
+              <div class="section-head compact-head">
+                <div>
+                  <span class="eyebrow">Motor interno</span>
+                  <h3>Analizar partida (PGN)</h3>
+                </div>
+              </div>
+              <p class="hint left">Pega una partida en notación algebraica estándar (SAN, en inglés: K, Q, R, B, N) desde Lichess, Chess.com u otra fuente. Se analiza offline con el mismo motor interno de la app.</p>
+              <textarea id="pgnInput" spellcheck="false" rows="6" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ..."></textarea>
+              <div class="button-row wrap">
+                <label class="field-label">Jugué con
+                  <select id="pgnColorSelect">
+                    <option value="w">Blancas</option>
+                    <option value="b">Negras</option>
+                  </select>
+                </label>
+                <button class="primary-btn" id="analyzePgnBtn">Analizar partida</button>
+              </div>
+              <div id="pgnAnalysisOutput" hidden></div>
             </article>
             <article class="glass-card panel wide-panel">
               <div class="section-head compact-head">
