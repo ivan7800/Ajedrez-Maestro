@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'ajedrez-maestro-pro:v1';
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
   const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   const DB_NAME = 'ajedrez-maestro-pro-db';
   const DB_VERSION = 1;
@@ -29,8 +29,15 @@
     { id: 'beginner', name: 'Principiante', min: 0, icon: '♙' },
     { id: 'intermediate', name: 'Intermedio', min: 700, icon: '♘' },
     { id: 'advanced', name: 'Avanzado', min: 1600, icon: '♜' },
-    { id: 'expert', name: 'Experto', min: 3000, icon: '♛' }
+    { id: 'expert', name: 'Experto', min: 3000, icon: '♛' },
+    { id: 'master', name: 'Maestro', min: 5200, icon: '♚' }
   ];
+
+  // Estimación de rating (estilo Elo/Glicko simplificado) por dificultad de puzzle,
+  // usada solo para el entrenamiento adaptativo local. No es un rating FIDE ni oficial.
+  const PUZZLE_DIFFICULTY_RATING = { 'Principiante': 900, 'Intermedio': 1300, 'Avanzado': 1700, 'Maestro': 2100 };
+  const PUZZLE_DIFFICULTY_XP = { 'Principiante': 100, 'Intermedio': 140, 'Avanzado': 180, 'Maestro': 240 };
+  const SRS_INTERVALS_DAYS = [1, 3, 7, 16, 35, 90];
 
   const AI_LEVELS = {
     training: { name: 'Entrenamiento', depth: 0, noise: 260, top: 5, maxMoves: 10, description: 'Ideal para aprender: juega legal, pero perdona errores.' },
@@ -146,6 +153,16 @@
     { id: 'p12', title: 'Torre a la octava', theme: 'Torre', difficulty: 'Avanzado', fen: '4k3/8/8/8/8/8/4P3/4K2R w - - 0 1', solution: 'h1h8', prompt: 'La torre puede entrar por la columna abierta con jaque.', explanation: 'Th8+ activa la torre detrás del rey enemigo. Las torres pertenecen a columnas abiertas y filas activas.' }
   ];
 
+  const MASTER_PUZZLES = [
+    { id: 'm01', title: 'Jugada tranquila que decide', theme: 'Profilaxis', difficulty: 'Maestro', fen: '6k1/5ppp/8/8/8/1B6/5PPP/6K1 w - - 0 1', solution: 'b3d5', prompt: 'No hay jaque inmediato. Busca la jugada que centraliza el alfil y controla el tablero.', explanation: 'Ad5 centraliza el alfil sobre la diagonal larga, controla ambos flancos y prepara la entrada del rey. A nivel maestro, la mejor jugada no siempre es la más ruidosa.' },
+    { id: 'm02', title: 'Restringir antes de atacar', theme: 'Profilaxis', difficulty: 'Maestro', fen: '4k3/4p3/4P3/3P4/8/4K3/8/8 w - - 0 1', solution: 'e3d4', prompt: 'El rey blanco debe apoyar el avance sin permitir que el rey negro entre por d6.', explanation: 'Rd4 ocupa la casilla crítica antes que el rival y prepara ganar la oposición para escoltar los peones centrales.' },
+    { id: 'm03', title: 'Alfil bueno contra alfil malo', theme: 'Final', difficulty: 'Maestro', fen: '8/5k2/1b6/4p3/3PP3/8/5K2/6B1 w - - 0 1', solution: 'g1h2', prompt: 'El alfil blanco necesita reubicarse hacia la diagonal donde de verdad es útil.', explanation: 'Ah2 reagrupa el alfil hacia la diagonal f4-e5, donde puede presionar el peón e5 y compensar que el alfil negro controla las casillas centrales claras.' },
+    { id: 'm04', title: 'Pieza sobrecargada en el final', theme: 'Torre', difficulty: 'Maestro', fen: '6k1/4r3/8/8/8/8/4R2P/6K1 w - - 0 1', solution: 'e2e7', prompt: 'La torre negra defiende una casilla clave y no puede abandonar la fila.', explanation: 'Txe7 elimina la única defensora activa negra; al estar sobrecargada cubriendo la fila y el jaque, el cambio de torres favorece claramente al bando con el peón h.' },
+    { id: 'm05', title: 'No abrir el centro todavía', theme: 'Estructura', difficulty: 'Maestro', fen: 'r3k2r/ppp2ppp/2n5/3pp3/3PP3/2N5/PPP2PPP/R3K2R w KQkq - 0 1', solution: 'c3d5', prompt: 'Antes de decidir la estructura central, hay una captura que rompe el equilibrio a tu favor.', explanation: 'Cxd5 gana un peón limpio porque la recaptura ...cxd5 deja peones centrales aislados y débiles; ganar el peón conviene más que sostener tensión indefinida.' },
+    { id: 'm06', title: 'Reagrupación silenciosa', theme: 'Profilaxis', difficulty: 'Maestro', fen: 'r4rk1/pp3ppp/2n5/8/3N4/8/PPP2PPP/2KR3R w - - 0 1', solution: 'd4b3', prompt: 'El caballo blanco está mal ubicado. Reagrúpalo antes de que el rival organice contrajuego.', explanation: 'Cb3 libera el centro, apunta a c5/a5 y evita que el caballo quede expuesto a ...Cd4 o ...e5-e4 con tiempo. La mejora silenciosa de una pieza suele valer más que una amenaza directa débil.' }
+  ];
+  MASTER_PUZZLES.forEach(p => PUZZLES.push(p));
+
   const OPENINGS = [
     { name: 'Apertura Italiana', moves: '1. e4 e5 2. Cf3 Cc6 3. Ac4', level: 'Principiante', idea: 'Desarrollo natural, presión sobre f7 y enroque rápido.', plans: ['Controla el centro con c3 y d4.', 'Enroca antes de atacar.', 'Evita sacar la dama demasiado pronto.'], fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3' },
     { name: 'Apertura Española', moves: '1. e4 e5 2. Cf3 Cc6 3. Ab5', level: 'Intermedio', idea: 'Presiona el caballo que defiende e5 y construye ventaja posicional.', plans: ['Mantén tensión central.', 'Prepara c3 y d4.', 'Recoloca el alfil si lo atacan con a6.'], fen: 'r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3' },
@@ -161,7 +178,9 @@
     { name: 'Oposición', level: 'Intermedio', goal: 'Ganar la casilla crítica en finales de rey y peón.', steps: ['Los reyes enfrentados con una casilla entre medio crean oposición.', 'Quien no mueve gana la oposición.', 'Usa la oposición para avanzar el rey.', 'No empujes el peón demasiado pronto.'], fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1' },
     { name: 'Peón pasado', level: 'Intermedio', goal: 'Crear una amenaza que obligue al rival a defender.', steps: ['El peón pasado debe avanzar con apoyo.', 'El rey propio debe escoltarlo.', 'Distrae piezas enemigas.', 'Calcula la carrera de peones.'], fen: '8/8/8/4k3/8/3K4/4P3/8 w - - 0 1' },
     { name: 'Lucena', level: 'Avanzado', goal: 'Ganar final de torre con peón en séptima.', steps: ['Rey delante del peón.', 'Torre construye puente.', 'Bloquea jaques laterales.', 'Corona con técnica.'], fen: '1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1' },
-    { name: 'Philidor', level: 'Avanzado', goal: 'Defender final de torre manteniendo la tercera fila.', steps: ['La torre defensora corta en tercera.', 'No dejes avanzar al rey atacante.', 'Cuando el peón avance, jaques por detrás.', 'Actividad defensiva constante.'], fen: '8/4k3/8/4P3/4K3/8/8/R6r b - - 0 1' }
+    { name: 'Philidor', level: 'Avanzado', goal: 'Defender final de torre manteniendo la tercera fila.', steps: ['La torre defensora corta en tercera.', 'No dejes avanzar al rey atacante.', 'Cuando el peón avance, jaques por detrás.', 'Actividad defensiva constante.'], fen: '8/4k3/8/4P3/4K3/8/8/R6r b - - 0 1' },
+    { name: 'Alfiles de distinto color: segunda debilidad', level: 'Maestro', goal: 'Evalúa cuándo un peón de más realmente gana y cuándo son tablas casi seguras.', steps: ['Cuenta peones pasados en ambos flancos, no solo el total.', 'Busca crear una segunda debilidad lejos de la primera.', 'El rey atacante debe apoyarse en el alfil, no solo en peones.', 'Si el defensor sacrifica el alfil por el último peón, revisa si el rey llega a tiempo.'], fen: '8/5k2/8/3p4/3P4/2b2K2/8/6B1 w - - 0 1' },
+    { name: 'Caballo bloqueador contra peón pasado lejano', level: 'Maestro', goal: 'Usa el caballo para bloquear a distancia y luego capturar el peón pasado.', steps: ['El caballo bloquea siempre desde delante del peón, nunca desde el lado.', 'Un caballo lejos de la acción pierde la carrera; recolócalo pronto.', 'El rey defensor ayuda a inmovilizar, no solo el caballo.', 'Cambia el caballo por el peón solo si el final de reyes resultante es tablas.'], fen: '8/8/4k3/8/3p4/8/2N2K2/8 w - - 0 1' }
   ];
 
   const CLASSICS = [
@@ -243,7 +262,13 @@
     { id: 'l29', level: 'expert', title: 'Finales de torre avanzados', minutes: 20, xp: 260, summary: 'Lucena, Philidor, actividad y jaques laterales.', theory: 'Los finales de torre son los más frecuentes. La actividad de la torre, la posición del rey y la distancia de jaques importan más que memorizar una frase.', bullets: ['Torre activa detrás del peón pasado.', 'Philidor defiende con tercera fila.', 'Lucena construye puente.', 'Los jaques laterales necesitan distancia.'], exercise: 'Practica Lucena y Philidor desde ambos bandos.' },
     { id: 'l30', level: 'expert', title: 'Preparación de repertorio anti-sorpresas', minutes: 20, xp: 260, summary: 'Prepara respuestas simples contra gambitos y rarezas.', theory: 'Un repertorio profesional y práctico incluye líneas principales, pero también respuestas contra trampas. No necesitas refutar todo: necesitas salir vivo, desarrollado y con planes claros.', bullets: ['Ten una línea segura contra gambitos.', 'Evita memorizar sin entender planes.', 'Prepara respuesta contra 1.e4 y 1.d4.', 'Guarda tus derrotas como material de entrenamiento.'], exercise: 'Elige tres aperturas del módulo y escribe tu plan contra desviaciones.' },
     { id: 'l31', level: 'expert', title: 'Evaluación tipo motor humano', minutes: 19, xp: 250, summary: 'Evalúa material, rey, actividad, estructura y tiempo.', theory: 'La evaluación fuerte combina factores. Material sin rey seguro puede no valer. Actividad sin objetivo puede evaporarse. La buena evaluación prioriza el factor más urgente de la posición.', bullets: ['Material.', 'Seguridad del rey.', 'Actividad de piezas.', 'Estructura de peones.', 'Tiempo e iniciativa.'], exercise: 'Antes de pedir sugerencia a la IA, evalúa tú la posición con esos cinco factores.' },
-    { id: 'l32', level: 'expert', title: 'Cómo analizar tus partidas', minutes: 22, xp: 280, summary: 'Convierte cada derrota en mejora real.', theory: 'Analizar no es mirar solo dónde se perdió la dama. Primero marca momentos críticos, luego clasifica errores: apertura, táctica, plan, final, gestión emocional. Después crea una regla práctica para la próxima partida.', bullets: ['Busca el primer momento crítico.', 'Clasifica el error.', 'Encuentra una alternativa humana.', 'Crea una regla para no repetirlo.'], exercise: 'Tras una partida contra IA, anota una decisión mala y una regla para corregirla.' }
+    { id: 'l32', level: 'expert', title: 'Cómo analizar tus partidas', minutes: 22, xp: 280, summary: 'Convierte cada derrota en mejora real.', theory: 'Analizar no es mirar solo dónde se perdió la dama. Primero marca momentos críticos, luego clasifica errores: apertura, táctica, plan, final, gestión emocional. Después crea una regla práctica para la próxima partida.', bullets: ['Busca el primer momento crítico.', 'Clasifica el error.', 'Encuentra una alternativa humana.', 'Crea una regla para no repetirlo.'], exercise: 'Tras una partida contra IA, anota una decisión mala y una regla para corregirla.' },
+    { id: 'l33', level: 'master', title: 'Sacrificios posicionales', minutes: 20, xp: 300, summary: 'Entrega material por actividad duradera, no por un golpe táctico puntual.', theory: 'Un sacrificio posicional no busca mate en pocas jugadas: busca un dominio de casillas, una estructura de peones rota para siempre o una pieza mala de por vida para el rival. La compensación se evalúa en términos de años de partida, no de variantes forzadas.', bullets: ['Pregunta qué obtienes de forma permanente, no solo inmediata.', 'La calidad de las piezas restantes importa más que el conteo de puntos.', 'Un peón por iniciativa duradera puede valer más que táctica corta.', 'Compara tu peor pieza después del sacrificio con la peor pieza rival.'], exercise: 'Busca en tus partidas guardadas un momento donde cambiaste material por actividad y evalúa si la compensación fue real o solo estética.' },
+    { id: 'l34', level: 'master', title: 'Estructuras de peones dinámicas', minutes: 19, xp: 290, summary: 'Cadenas, rupturas y desequilibrios que definen el plan de toda la partida.', theory: 'A nivel maestro, la estructura de peones no se juzga como buena o mala en abstracto: se juzga según qué piezas quedan en el tablero. Un peón doblado puede ser una fortaleza si abre una columna para tus torres; una mayoría de peones en un flanco vale distinto según haya alfiles de un color o caballos.', bullets: ['Relaciona cada debilidad de peones con las piezas presentes.', 'Decide rupturas según qué bando gana más al abrir líneas.', 'No fijes una estructura sin calcular el final resultante.', 'Los desequilibrios (alfil vs caballo, mayorías cruzadas) son la base del medio juego maestro.'], exercise: 'En una posición de las Aperturas, identifica dos estructuras de peones posibles y decide cuál favorece tu tipo de piezas.' },
+    { id: 'l35', level: 'master', title: 'Finales de piezas menores avanzados', minutes: 21, xp: 300, summary: 'Alfiles de distinto color, alfil contra caballo y parejas de alfiles en el final.', theory: 'Los finales de piezas menores parecen simples y esconden la mayor tasa de errores en partidas largas. Los alfiles de distinto color tienden a tablas incluso con peones de más, salvo que haya ataque directo al rey. El alfil suele ganar en posiciones abiertas; el caballo, en posiciones cerradas o con peones en un solo flanco.', bullets: ['Alfiles de distinto color: busca actividad y ataque, no solo material.', 'Caballo fuerte: bloquea peones pasados rivales desde delante.', 'Alfil fuerte: ataca peones en ambos flancos a la vez.', 'Cuenta siempre las casillas de color contrario al alfil rival como refugio.'], exercise: 'Practica en el tablero libre un final de alfiles de distinto color con un peón de más y comprueba si de verdad se puede ganar.' },
+    { id: 'l36', level: 'master', title: 'Planificación en varias fases', minutes: 22, xp: 310, summary: 'Conecta apertura, medio juego y final en un solo plan coherente.', theory: 'Un jugador maestro no piensa en tres partidas separadas (apertura, medio juego, final): piensa en una sola línea de decisiones. La elección de apertura ya condiciona qué final buscarás. El plan de medio juego debe apuntar a un tipo de final favorable, no solo a ganar material a corto plazo.', bullets: ['Elige aperturas pensando en el final típico que generan.', 'Durante el medio juego, pregúntate qué final quieres alcanzar.', 'No cambies de plan por una amenaza menor si el plan de fondo sigue siendo bueno.', 'Revisa tus partidas completas, no solo el momento del error.'], exercise: 'Elige una apertura de tu repertorio y describe por escrito el tipo de final que buscas con ella dentro de 25 jugadas.' },
+    { id: 'l37', level: 'master', title: 'Profilaxis avanzada y recursos ocultos', minutes: 21, xp: 300, summary: 'Detecta amenazas que aún no existen en el tablero pero existen en la posición.', theory: 'La profilaxis de nivel maestro no solo responde a la amenaza visible: anticipa recursos que el rival podría crear en dos o tres jugadas mediante reagrupaciones silenciosas. Esto exige comparar tu peor pieza con la peor pieza rival y preguntar quién puede mejorarla antes.', bullets: ['Busca reagrupaciones rivales de 2-3 jugadas, no solo la jugada inmediata.', 'Identifica qué pieza rival "sueña" con activarse.', 'Una jugada profiláctica útil suele mejorar tu posición aunque el rival no ataque.', 'No conviertas la profilaxis en pasividad total: sigue buscando tu propio plan.'], exercise: 'En una partida propia ya jugada, busca un momento donde el rival mejoró una pieza en silencio y decide cómo lo habrías impedido.' },
+    { id: 'l38', level: 'master', title: 'Autoanálisis con motor: del dato a la mejora', minutes: 23, xp: 320, summary: 'Usa el motor para entender el porqué, no solo para saber el error.', theory: 'Un motor te dice qué jugada era mejor, pero no te dice por qué la jugaste mal ni cómo evitarlo. El trabajo maestro consiste en tomar cada momento crítico marcado por el motor, entender el patrón humano detrás del error y convertirlo en una regla de decisión concreta para tus próximas partidas.', bullets: ['Usa la revisión con motor para localizar momentos críticos, no para memorizar líneas.', 'Pregúntate: ¿fue cálculo, evaluación o falta de atención?', 'Convierte cada error recurrente en una pregunta que te haces antes de mover.', 'Revisa periódicamente si tu precisión mejora entre partidas, no solo en una.' ], exercise: 'Juega una partida contra la IA, usa la revisión automática con motor en Progreso y anota una regla concreta a partir de un momento crítico real.' }
   );
 
   const tacticTemplates = [
@@ -380,7 +405,9 @@
     { q: 'Una pieza mala debe...', a: ['Mejorarse, cambiarse o recibir una función defensiva útil', 'Quedarse mala para siempre', 'Moverse al azar', 'Ser sacrificada siempre'], correct: 0, xp: 100 },
     { q: '¿Qué es transformar una ventaja?', a: ['Convertir una ventaja temporal en otra más estable', 'Cambiar todas las piezas sin mirar', 'Promocionar un rey', 'Hacer tablas por sistema'], correct: 0, xp: 110 },
     { q: 'El análisis de tus partidas debe buscar...', a: ['Momentos críticos y causas reales del error', 'Solo la última jugada', 'Excusas', 'Nombres de aperturas sin entender'], correct: 0, xp: 100 },
-    { q: '¿Qué hace el modo Stockfish externo de esta app?', a: ['Usa Stockfish 18 incluido y si no está disponible mantiene motor Maestro offline', 'Envía datos a un servidor', 'Rompe la app si falta el archivo', 'Solo cambia colores'], correct: 0, xp: 80 }
+    { q: '¿Qué hace el modo Stockfish externo de esta app?', a: ['Usa Stockfish 18 incluido y si no está disponible mantiene motor Maestro offline', 'Envía datos a un servidor', 'Rompe la app si falta el archivo', 'Solo cambia colores'], correct: 0, xp: 80 },
+    { q: 'Un sacrificio posicional se justifica principalmente por...', a: ['Compensación duradera: casillas, estructura o piezas mejores, no solo cálculo corto', 'Sorprender al rival aunque no haya compensación', 'Reducir el número de piezas siempre', 'Ganar tiempo en el reloj'], correct: 0, xp: 100 },
+    { q: 'En un final de alfiles de distinto color con un peón de más, lo más determinante suele ser...', a: ['El número total de peones en el tablero', 'Poder crear una segunda debilidad lejos de la primera', 'El color del alfil propio', 'Cambiar las damas lo antes posible'], correct: 1, xp: 100 }
   );
 
   const defaultProgress = () => ({
@@ -389,7 +416,10 @@
     play: { color: 'w', difficulty: 'training', flipped: false },
     games: { played: 0, wins: 0, draws: 0, losses: 0 },
     exam: { index: 0, score: 0, done: false, completedOnce: false },
-    errors: { tactics: 0, openings: 0, endgames: 0 }
+    errors: { tactics: 0, openings: 0, endgames: 0 },
+    puzzleRating: 1200,
+    srs: {},
+    puzzleRush: { best: 0, lastScore: 0 }
   });
 
   function clampInt(value, min, max) {
@@ -440,8 +470,26 @@
         tactics: clampInt(source.errors?.tactics, 0, 9999),
         openings: clampInt(source.errors?.openings, 0, 9999),
         endgames: clampInt(source.errors?.endgames, 0, 9999)
+      },
+      puzzleRating: Number.isFinite(Number(source.puzzleRating)) ? clampInt(source.puzzleRating, 100, 3200) : 1200,
+      srs: normalizeSrs(source.srs),
+      puzzleRush: {
+        best: clampInt(source.puzzleRush?.best, 0, 9999),
+        lastScore: clampInt(source.puzzleRush?.lastScore, 0, 9999)
       }
     };
+  }
+
+  function normalizeSrs(source) {
+    const clean = {};
+    if (!source || typeof source !== 'object') return clean;
+    const validPuzzleIds = new Set(PUZZLES.map(p => p.id));
+    Object.entries(source).forEach(([id, entry]) => {
+      if (!validPuzzleIds.has(id) || !entry || typeof entry !== 'object') return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.due || '')) return;
+      clean[id] = { due: entry.due, reps: clampInt(entry.reps, 0, 10) };
+    });
+    return clean;
   }
 
   let progress = loadProgress();
@@ -458,6 +506,12 @@
   let selectedPlaySquare = null;
   let selectedPuzzleSquare = null;
   let puzzleSolvedThisAttempt = false;
+  let puzzleAttemptFailedOnce = false;
+  let rushActive = false;
+  let rushScore = 0;
+  let rushTimeLeft = 0;
+  let rushTimerHandle = null;
+  let rushQueue = [];
   let aiThinking = false;
   let playResultRecorded = false;
   let playSession = 0; // invalida cálculos de IA pendientes al reiniciar la partida
@@ -579,6 +633,38 @@
     return color === 'w' ? value : -value;
   }
 
+  // Evaluación con una jugada de profundidad extra, pero barata: solo mira capturas y jaques
+  // del rival (no todo el árbol de la IA). El eval estático de evaluationFromFen no detecta
+  // piezas colgadas cuyo coste solo aparece tras la recaptura rival; esto sí, y es rápido
+  // porque no recorre jugadas tranquilas ni recursa en profundidad.
+  function searchEvalWhitePerspective(fen) {
+    try {
+      const g = new ChessGame(fen);
+      const terminal = terminalResult(g);
+      if (terminal) return terminal.result === 'draw' ? 0 : (terminal.result === 'w' ? 100000 : -100000);
+      const staticEval = evaluateBoard(g);
+      const moves = [];
+      for (let i = 0; i < 64; i++) if (g.board[i]?.color === g.side) moves.push(...g.legalMoves(i));
+      const tactical = moves.filter(m => g.board[m.to] || m.enPassant);
+      if (!tactical.length) return staticEval;
+      let best = g.side === 'w' ? -Infinity : Infinity;
+      tactical.forEach(move => {
+        const copy = g.clone();
+        copy.applyMove(move, false);
+        const score = evaluateBoard(copy);
+        if (g.side === 'w') { if (score > best) best = score; } else if (score < best) best = score;
+      });
+      if (best === Infinity || best === -Infinity) return staticEval;
+      // El rival solo recapturará si le conviene; si la mejor captura es peor que quedarse quieto, se ignora.
+      return g.side === 'w' ? Math.max(staticEval, best) : Math.min(staticEval, best);
+    } catch { return 0; }
+  }
+
+  function perspectiveSearchScore(fen, color) {
+    const value = searchEvalWhitePerspective(fen);
+    return color === 'w' ? value : -value;
+  }
+
   function classifyMoveLoss(loss) {
     if (loss >= 300) return 'Grave';
     if (loss >= 160) return 'Error';
@@ -590,13 +676,14 @@
     return /\s+b\s/.test(fen) ? 'b' : 'w';
   }
 
-  function buildGameAnalysis(game, result) {
+  function buildGameAnalysis(game, result, humanColor = playerColor()) {
     const timeline = game.history.map((h, i) => {
       const beforeFen = h.fen;
       const afterFen = game.history[i + 1]?.fen || game.toFEN();
       const color = moveColorFromFen(beforeFen);
-      const before = perspectiveScore(beforeFen, color);
-      const after = perspectiveScore(afterFen, color);
+      const useSearch = color === humanColor;
+      const before = useSearch ? perspectiveSearchScore(beforeFen, color) : perspectiveScore(beforeFen, color);
+      const after = useSearch ? perspectiveSearchScore(afterFen, color) : perspectiveScore(afterFen, color);
       const loss = Math.max(0, Math.round(before - after));
       return {
         ply: i + 1,
@@ -608,13 +695,15 @@
         tag: classifyMoveLoss(loss)
       };
     });
-    const human = timeline.filter(item => item.side === playerColor());
+    const human = timeline.filter(item => item.side === humanColor);
     const severe = human.filter(item => item.tag === 'Grave').length;
     const mistakes = human.filter(item => item.tag === 'Error').length;
     const inaccuracies = human.filter(item => item.tag === 'Imprecisión').length;
     const avgLoss = human.length ? Math.round(human.reduce((sum, item) => sum + Math.min(item.loss, 600), 0) / human.length) : 0;
     const accuracy = Math.max(0, Math.min(100, Math.round(100 - severe * 12 - mistakes * 6 - inaccuracies * 2 - avgLoss / 18)));
     const phase = game.history.length < 16 ? 'Apertura' : game.board.filter(Boolean).length <= 12 ? 'Final' : 'Medio juego';
+    const criticalMoments = human.filter(item => item.tag !== 'Correcta').slice(0, 5);
+    annotateCriticalMoments(criticalMoments);
     return {
       resultText: result.text,
       humanAccuracy: accuracy,
@@ -623,9 +712,32 @@
       mistakes,
       blunders: severe,
       phase,
-      criticalMoments: human.filter(item => item.tag !== 'Correcta').slice(0, 5),
+      criticalMoments,
       pgn: game.history.map((h, i) => `${i % 2 === 0 ? Math.floor(i / 2) + 1 + '.' : ''} ${h.san}`).join(' ').replace(/\s+/g, ' ').trim()
     };
+  }
+
+  // Convierte una jugada en notación legible reutilizando el etiquetado propio del motor interno.
+  function describeMove(game, move) {
+    const captured = move.enPassant ? game.board[idx(row(move.from), file(move.to))] : game.board[move.to];
+    return game.moveLabel(move, captured);
+  }
+
+  // Anota cada momento crítico con la mejor jugada según el motor interno (offline, sin red).
+  // Usa una búsqueda más ligera que el nivel "Maestro" de la IA (pensado para partidas en vivo,
+  // no para anotar varios momentos de golpe) para que la revisión sea casi instantánea.
+  function reviewSuggestionMove(game) {
+    return chooseAiMove(game.clone(), { depth: 2, noise: 0, top: 1, maxMoves: 12 });
+  }
+
+  function annotateCriticalMoments(criticalMoments) {
+    criticalMoments.forEach(cm => {
+      try {
+        const g = new ChessGame(cm.beforeFen);
+        const best = reviewSuggestionMove(g);
+        cm.engineBest = best ? describeMove(g, best) : null;
+      } catch { cm.engineBest = null; }
+    });
   }
 
   function buildGameRecord(game, result) {
@@ -691,11 +803,141 @@
           const blunders = clampInt(record.analysis?.blunders, 0, 999);
           return `
           <article class="analytics-item">
-            <div><strong>${resultLabel} · ${escapeHTML(record.difficulty || 'Sin nivel')}</strong><span>${escapeHTML(dateLabel)} · ${clampInt(record.moveCount, 0, 999)} medias jugadas · ${colorLabel}</span></div>
-            <div class="analytics-badges"><span>${accuracy}% precisión</span><span>${escapeHTML(record.analysis?.phase || 'Partida')}</span><span>${blunders} graves</span></div>
+            <div class="analytics-item-head">
+              <div><strong>${resultLabel} · ${escapeHTML(record.difficulty || 'Sin nivel')}</strong><span>${escapeHTML(dateLabel)} · ${clampInt(record.moveCount, 0, 999)} medias jugadas · ${colorLabel}</span></div>
+              <div class="analytics-badges"><span>${accuracy}% precisión</span><span>${escapeHTML(record.analysis?.phase || 'Partida')}</span><span>${blunders} graves</span></div>
+            </div>
+            ${renderCriticalMomentsHtml(record)}
           </article>`;
         }).join('') || '<p class="hint left">Juega una partida completa contra la IA para generar el primer informe avanzado.</p>'}
       </div>`;
+  }
+
+  function renderCriticalMomentsHtml(record) {
+    return renderCriticalMomentsList(record.analysis?.criticalMoments || []);
+  }
+
+  function renderCriticalMomentsList(moments) {
+    if (!moments.length) return '<p class="hint left">Sin momentos críticos: partida limpia según el motor interno.</p>';
+    const items = moments.map(cm => {
+      const sideLabel = cm.side === 'w' ? 'blancas' : 'negras';
+      const suggestion = cm.engineBest ? `Motor sugiere: <strong>${escapeHTML(cm.engineBest)}</strong>` : 'Motor interno no disponible para este momento.';
+      return `<li><span class="tag">Jugada ${cm.ply} · ${escapeHTML(cm.tag)} · ${sideLabel}</span> Jugaste ${escapeHTML(cm.move)} (pérdida ≈ ${clampInt(cm.loss, 0, 9999)}). ${suggestion}</li>`;
+    }).join('');
+    return `<details class="review-details"><summary>Revisión con motor (${moments.length} momento${moments.length === 1 ? '' : 's'} crítico${moments.length === 1 ? '' : 's'})</summary><ul class="review-list">${items}</ul></details>`;
+  }
+
+  // --- Importación de PGN externo: parser SAN mínimo reutilizando el generador de jugadas legales ---
+  function parsePgnMoveTokens(pgnText) {
+    let text = String(pgnText || '');
+    text = text.replace(/\{[^}]*\}/g, ' ');
+    text = text.replace(/;.*$/gm, ' ');
+    text = text.replace(/^\s*\[.*\]\s*$/gm, ' ');
+    text = text.replace(/\$\d+/g, ' ');
+    text = text.replace(/\d+\.(\.\.)?/g, ' ');
+    return text.split(/\s+/).map(t => t.trim()).filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));
+  }
+
+  function parseSanMove(game, token) {
+    const san = String(token || '').replace(/[+#!?]+$/g, '');
+    if (/^(O-O-O|0-0-0)$/i.test(san)) {
+      return game.allLegalMoves(game.side).find(m => m.castle === (game.side === 'w' ? 'Q' : 'q')) || null;
+    }
+    if (/^(O-O|0-0)$/i.test(san)) {
+      return game.allLegalMoves(game.side).find(m => m.castle === (game.side === 'w' ? 'K' : 'k')) || null;
+    }
+    const match = san.match(/^([KQRBN])?([a-h])?([1-8])?x?([a-h][1-8])(?:=([QRBN]))?$/);
+    if (!match) return null;
+    const [, pieceLetter, disFile, disRank, dest, promo] = match;
+    const type = pieceLetter || 'P';
+    let destIdx;
+    try { destIdx = algebraicToIndex(dest); } catch { return null; }
+    const candidates = game.allLegalMoves(game.side).filter(m => {
+      const piece = game.board[m.from];
+      if (!piece || piece.type !== type || m.to !== destIdx) return false;
+      if (promo && m.promotion !== promo) return false;
+      if (!promo && m.promotion && m.promotion !== 'Q') return false;
+      if (disFile && file(m.from) !== disFile.charCodeAt(0) - 97) return false;
+      if (disRank && row(m.from) !== 8 - Number(disRank)) return false;
+      return true;
+    });
+    return candidates.length === 1 ? candidates[0] : null;
+  }
+
+  function importPgnGame(pgnText) {
+    const tokens = parsePgnMoveTokens(pgnText);
+    const game = new ChessGame(START_FEN);
+    let applied = 0;
+    for (const token of tokens) {
+      const move = parseSanMove(game, token);
+      if (!move) throw new Error(`No se pudo interpretar la jugada "${token}" (jugada legible nº ${applied + 1}). Usa notación algebraica estándar en inglés (K,Q,R,B,N) sin abreviar piezas en español.`);
+      game.applyMove(move);
+      applied++;
+      if (applied >= 400) break;
+    }
+    if (!applied) throw new Error('No se encontraron jugadas válidas en el texto pegado.');
+    return game;
+  }
+
+  function resultFromPgn(pgnText, game) {
+    const m = String(pgnText || '').match(/(1-0|0-1|1\/2-1\/2|\*)\s*$/);
+    const tag = m ? m[1] : '*';
+    const statusText = game.status();
+    let resultColor = tag === '1-0' ? 'w' : tag === '0-1' ? 'b' : 'draw';
+    const text = statusText !== 'Listo.' ? statusText : (tag === '*' ? 'Partida importada (resultado no especificado en el PGN).' : `Resultado del PGN: ${tag}.`);
+    return { result: resultColor, text };
+  }
+
+  function initPgnImport() {
+    const btn = $('#analyzePgnBtn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const textEl = $('#pgnInput');
+      const text = textEl ? textEl.value : '';
+      const colorSelect = $('#pgnColorSelect');
+      const humanColor = colorSelect?.value === 'b' ? 'b' : 'w';
+      const output = $('#pgnAnalysisOutput');
+      if (!text.trim()) { toast('Pega una partida en formato PGN primero.'); return; }
+      try {
+        const game = importPgnGame(text);
+        const result = resultFromPgn(text, game);
+        const analysis = buildGameAnalysis(game, result, humanColor);
+        if (output) {
+          output.hidden = false;
+          output.innerHTML = `
+            <div class="summary-grid compact">
+              <div class="summary-box"><span>Precisión estimada</span><strong>${analysis.humanAccuracy}%</strong></div>
+              <div class="summary-box"><span>Errores graves</span><strong>${analysis.blunders}</strong></div>
+              <div class="summary-box"><span>Errores</span><strong>${analysis.mistakes}</strong></div>
+              <div class="summary-box"><span>Imprecisiones</span><strong>${analysis.inaccuracies}</strong></div>
+            </div>
+            <p class="hint left">Analizada como ${humanColor === 'w' ? 'blancas' : 'negras'} · ${clampInt(game.history.length, 0, 9999)} medias jugadas · ${escapeHTML(analysis.resultText)}</p>
+            ${renderCriticalMomentsList(analysis.criticalMoments)}`;
+        }
+        const record = {
+          id: `pgn-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          appVersion: APP_VERSION,
+          date: new Date().toISOString(),
+          difficulty: 'Importada (PGN)',
+          difficultyKey: 'imported',
+          playerColor: humanColor,
+          aiColor: humanColor === 'w' ? 'b' : 'w',
+          result: result.result === 'draw' ? 'draw' : result.result === humanColor ? 'win' : 'loss',
+          resultText: result.text,
+          finalFen: game.toFEN(),
+          moveCount: game.history.length,
+          moves: game.history.map(h => h.san),
+          analysis
+        };
+        writeGameRecord(record).then(() => refreshAnalytics());
+        toast('Partida importada y analizada con el motor interno.');
+      } catch (err) {
+        if (output) {
+          output.hidden = false;
+          output.innerHTML = `<p class="feedback bad">${escapeHTML(err.message)}</p>`;
+        }
+      }
+    });
   }
 
   function exportGameRecords() {
@@ -744,6 +986,51 @@
     progress = normalizeProgress(progress);
     writeLocalStorage(STORAGE_KEY, JSON.stringify(progress));
     renderStats();
+  }
+
+  // --- Entrenamiento adaptativo de tácticas: rating estilo Elo + repetición espaciada ---
+  // Estimación local, no oficial. Sirve solo para elegir la dificultad siguiente y priorizar repasos.
+  function puzzleRatingEstimate(puzzle) {
+    return PUZZLE_DIFFICULTY_RATING[puzzle.difficulty] || 1200;
+  }
+
+  function updatePuzzleRating(puzzle, solved, kFactor = 24) {
+    const opponent = puzzleRatingEstimate(puzzle);
+    const expected = 1 / (1 + Math.pow(10, (opponent - progress.puzzleRating) / 400));
+    const score = solved ? 1 : 0;
+    progress.puzzleRating = clampInt(Math.round(progress.puzzleRating + kFactor * (score - expected)), 100, 3200);
+  }
+
+  function scheduleReview(puzzleId, solved) {
+    const prev = progress.srs[puzzleId];
+    const reps = solved ? clampInt((prev?.reps || 0) + 1, 0, SRS_INTERVALS_DAYS.length - 1) : 0;
+    const intervalDays = solved ? SRS_INTERVALS_DAYS[reps] : 1;
+    const due = dateKey(new Date(Date.now() + intervalDays * 86400000));
+    progress.srs[puzzleId] = { due, reps };
+  }
+
+  function dueReviewIds() {
+    const today = todayKey();
+    return Object.entries(progress.srs).filter(([, entry]) => entry.due <= today).map(([id]) => id);
+  }
+
+  function pickAdaptivePuzzleIndex() {
+    const due = dueReviewIds();
+    if (due.length) {
+      const id = due[Math.floor(Math.random() * due.length)];
+      const idx = PUZZLES.findIndex(p => p.id === id);
+      if (idx !== -1) return idx;
+    }
+    const unseen = PUZZLES.map((p, i) => [p, i]).filter(([p]) => !progress.puzzles[p.id]);
+    const pool = unseen.length ? unseen : PUZZLES.map((p, i) => [p, i]);
+    let best = pool[0];
+    let bestDiff = Infinity;
+    pool.forEach(entry => {
+      const diff = Math.abs(puzzleRatingEstimate(entry[0]) - progress.puzzleRating);
+      const jitter = Math.random() * 120; // evita repetir siempre el mismo puzzle "más cercano"
+      if (diff + jitter < bestDiff) { bestDiff = diff + jitter; best = entry; }
+    });
+    return best[1];
   }
 
   function toast(message) {
@@ -1918,7 +2205,14 @@
     $('#nextPuzzleBtn').addEventListener('click', () => { currentPuzzle = (currentPuzzle + 1) % PUZZLES.length; renderPuzzle(); });
     $('#showSolutionBtn').addEventListener('click', showSolution);
     $('#retryPuzzleBtn').addEventListener('click', renderPuzzle);
+    const recommendBtn = $('#recommendPuzzleBtn');
+    if (recommendBtn) recommendBtn.addEventListener('click', () => { currentPuzzle = pickAdaptivePuzzleIndex(); renderPuzzle(); });
+    const rushStartBtn = $('#rushStartBtn');
+    if (rushStartBtn) rushStartBtn.addEventListener('click', startPuzzleRush);
+    const rushStopBtn = $('#rushStopBtn');
+    if (rushStopBtn) rushStopBtn.addEventListener('click', () => stopPuzzleRush('manual'));
     renderPuzzle();
+    renderPuzzleMeta();
   }
 
   function renderPuzzle() {
@@ -1927,6 +2221,7 @@
     puzzleGame.flipped = false;
     selectedPuzzleSquare = null;
     puzzleSolvedThisAttempt = false;
+    puzzleAttemptFailedOnce = false;
     $('#puzzleTheme').textContent = p.theme;
     $('#puzzleDifficulty').textContent = p.difficulty;
     $('#puzzleTitle').textContent = p.title;
@@ -1935,6 +2230,18 @@
     $('#puzzleFeedback').textContent = 'Elige la mejor jugada en el tablero.';
     $('#solutionBox').hidden = true;
     renderBoard($('#puzzleBoard'), puzzleGame, selectedPuzzleSquare, handlePuzzleSquare, { noDrag: true });
+  }
+
+  function renderPuzzleMeta() {
+    const ratingBadge = $('#puzzleRatingBadge');
+    const dueBadge = $('#puzzleDueBadge');
+    if (ratingBadge) ratingBadge.textContent = `Rating táctico: ${progress.puzzleRating}`;
+    if (dueBadge) {
+      const due = dueReviewIds().length;
+      dueBadge.textContent = due ? `${due} repaso${due === 1 ? '' : 's'} pendiente${due === 1 ? '' : 's'}` : 'Sin repasos pendientes';
+    }
+    const rushBest = $('#rushBestBadge');
+    if (rushBest) rushBest.textContent = `Mejor Puzzle Rush: ${progress.puzzleRush.best}`;
   }
 
   function handlePuzzleSquare(i) {
@@ -1951,19 +2258,38 @@
         if (code === p.solution) {
           puzzleGame.applyMove(move);
           selectedPuzzleSquare = null;
+          const firstTry = puzzleSolvedThisAttempt === false && !puzzleAttemptFailedOnce;
           puzzleSolvedThisAttempt = true;
           $('#puzzleFeedback').className = 'feedback ok';
           $('#puzzleFeedback').textContent = 'Correcto. Has encontrado la idea principal.';
           markActivityToday();
           if (!progress.puzzles[p.id]) {
             progress.puzzles[p.id] = true;
-            addPoints(p.difficulty === 'Principiante' ? 100 : p.difficulty === 'Intermedio' ? 140 : 180, 'Táctica resuelta');
+            addPoints(PUZZLE_DIFFICULTY_XP[p.difficulty] || 100, 'Táctica resuelta');
+          }
+          if (!rushActive) {
+            updatePuzzleRating(p, firstTry);
+            scheduleReview(p.id, firstTry);
+            saveProgress();
+            renderPuzzleMeta();
+          } else {
+            rushHandleSolved(p);
           }
           showSolution(false);
         } else {
           selectedPuzzleSquare = null;
           progress.errors.tactics++;
-          saveProgress();
+          if (rushActive) {
+            rushHandleFailed(p);
+          } else {
+            if (!puzzleAttemptFailedOnce) {
+              puzzleAttemptFailedOnce = true;
+              updatePuzzleRating(p, false);
+              scheduleReview(p.id, false);
+              renderPuzzleMeta();
+            }
+            saveProgress();
+          }
           $('#puzzleFeedback').className = 'feedback bad';
           $('#puzzleFeedback').textContent = 'No es la mejor jugada. Revisa jaques, capturas y amenazas.';
         }
@@ -1985,6 +2311,91 @@
     const box = $('#solutionBox');
     box.hidden = false;
     box.innerHTML = `<strong>Solución:</strong> ${p.solution.slice(0,2)}-${p.solution.slice(2,4)}<br>${p.explanation}`;
+  }
+
+  // --- Puzzle Rush: modo cronometrado para automatizar reconocimiento de patrones ---
+  const RUSH_DURATION = 90;
+
+  function setEl(id, mutate) { const el = $('#' + id); if (el) mutate(el); }
+
+  function buildRushQueue() {
+    const near = PUZZLES.map((p, i) => [p, i]).filter(([p]) => Math.abs(puzzleRatingEstimate(p) - progress.puzzleRating) <= 600);
+    const pool = near.length >= 10 ? near : PUZZLES.map((p, i) => [p, i]);
+    const idxs = pool.map(([, i]) => i);
+    for (let i = idxs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idxs[i], idxs[j]] = [idxs[j], idxs[i]]; }
+    return idxs;
+  }
+
+  function startPuzzleRush() {
+    if (rushActive) return;
+    rushActive = true;
+    rushScore = 0;
+    rushTimeLeft = RUSH_DURATION;
+    rushQueue = buildRushQueue();
+    setEl('rushStartBtn', el => el.hidden = true);
+    setEl('rushStopBtn', el => el.hidden = false);
+    setEl('rushTimer', el => el.hidden = false);
+    setEl('rushScoreLive', el => el.hidden = false);
+    setEl('prevPuzzleBtn', el => el.disabled = true);
+    setEl('nextPuzzleBtn', el => el.disabled = true);
+    setEl('showSolutionBtn', el => el.disabled = true);
+    setEl('retryPuzzleBtn', el => el.disabled = true);
+    rushLoadNext();
+    renderRushHud();
+    rushTimerHandle = window.setInterval(() => {
+      rushTimeLeft--;
+      renderRushHud();
+      if (rushTimeLeft <= 0) stopPuzzleRush('time');
+    }, 1000);
+    toast(`Puzzle Rush iniciado: resuelve tantas tácticas como puedas en ${RUSH_DURATION} segundos.`);
+  }
+
+  function rushLoadNext() {
+    if (!rushQueue.length) rushQueue = buildRushQueue();
+    currentPuzzle = rushQueue.pop();
+    renderPuzzle();
+  }
+
+  function rushHandleSolved(p) {
+    rushScore++;
+    updatePuzzleRating(p, true, 12);
+    renderRushHud();
+    window.setTimeout(() => { if (rushActive) rushLoadNext(); }, 450);
+  }
+
+  function rushHandleFailed(p) {
+    updatePuzzleRating(p, false, 10);
+    rushTimeLeft = Math.max(0, rushTimeLeft - 5);
+    renderRushHud();
+    if (rushTimeLeft <= 0) { stopPuzzleRush('time'); return; }
+    window.setTimeout(() => { if (rushActive) rushLoadNext(); }, 650);
+  }
+
+  function renderRushHud() {
+    setEl('rushTimer', el => el.textContent = `${Math.max(0, rushTimeLeft)}s`);
+    setEl('rushScoreLive', el => el.textContent = `Aciertos: ${rushScore}`);
+  }
+
+  function stopPuzzleRush(reason) {
+    if (!rushActive) return;
+    rushActive = false;
+    if (rushTimerHandle) { window.clearInterval(rushTimerHandle); rushTimerHandle = null; }
+    setEl('rushStartBtn', el => el.hidden = false);
+    setEl('rushStopBtn', el => el.hidden = true);
+    setEl('rushTimer', el => el.hidden = true);
+    setEl('rushScoreLive', el => el.hidden = true);
+    setEl('prevPuzzleBtn', el => el.disabled = false);
+    setEl('nextPuzzleBtn', el => el.disabled = false);
+    setEl('showSolutionBtn', el => el.disabled = false);
+    setEl('retryPuzzleBtn', el => el.disabled = false);
+    progress.puzzleRush.lastScore = rushScore;
+    progress.puzzleRush.best = Math.max(progress.puzzleRush.best, rushScore);
+    saveProgress();
+    renderPuzzleMeta();
+    currentPuzzle = pickAdaptivePuzzleIndex();
+    renderPuzzle();
+    if (reason === 'time') toast(`Tiempo. Puzzle Rush: ${rushScore} aciertos (mejor marca: ${progress.puzzleRush.best}).`);
+    else toast(`Puzzle Rush detenido. Aciertos: ${rushScore}.`);
   }
 
   function renderExam() {
@@ -2041,12 +2452,16 @@
       <div class="summary-box"><span>Tácticas</span><strong>${solvedPuzzles}/${PUZZLES.length}</strong></div>
       <div class="summary-box"><span>Partidas IA</span><strong>${progress.games.wins}/${progress.games.played}</strong></div>
       <div class="summary-box"><span>XP</span><strong>${progress.points}</strong></div>
-      <div class="summary-box"><span>Racha</span><strong>${progress.streak}</strong></div>`;
+      <div class="summary-box"><span>Racha</span><strong>${progress.streak}</strong></div>
+      <div class="summary-box"><span>Rating táctico</span><strong>${progress.puzzleRating}</strong></div>
+      <div class="summary-box"><span>Mejor Puzzle Rush</span><strong>${progress.puzzleRush.best}</strong></div>`;
     const weak = [];
     if (completedLessons < LESSONS.length / 2) weak.push(['Curso', 'Completa más lecciones antes de memorizar aperturas.']);
     if (solvedPuzzles < Math.ceil(PUZZLES.length * 0.35) || progress.errors.tactics > 2) weak.push(['Táctica', 'Entrena jaques, capturas y amenazas antes de mover.']);
     if (progress.games.played < 3) weak.push(['Partida real', 'Juega contra la máquina para convertir la teoría en decisiones reales.']);
     if (progress.errors.openings > 1) weak.push(['Teoría', 'Repasa las reglas de apertura sana y planes básicos.']);
+    const due = dueReviewIds().length;
+    if (due > 0) weak.push(['Repaso pendiente', `Tienes ${due} táctica${due === 1 ? '' : 's'} programada${due === 1 ? '' : 's'} para repasar hoy. Usa "Recomendado" en Tácticas.`]);
     if (!weak.length) weak.push(['Equilibrado', 'Tu progreso va bien. Siguiente paso: finales y partidas clásicas.']);
     $('#weaknessList').innerHTML = weak.map((w, i) => `<div><b>${i + 1}</b><span><strong>${w[0]}:</strong> ${w[1]}</span></div>`).join('');
     renderAnalyticsPanel();
@@ -2121,6 +2536,7 @@
     renderPlayGame();
     renderBoardGame();
     renderPuzzle();
+    renderPuzzleMeta();
   }
 
   function init() {
@@ -2130,6 +2546,7 @@
     initBoard();
     initPuzzles();
     initDataTools();
+    initPgnImport();
     initPWA();
     $('#resetLessonFilter').addEventListener('click', () => { selectedLevel = 'all'; renderLessons(); });
     $('#restartExamBtn').addEventListener('click', restartExam);
